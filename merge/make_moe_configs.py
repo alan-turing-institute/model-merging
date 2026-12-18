@@ -5,12 +5,13 @@
 # and prints "<config> <output dir>" for moe.sbatch.
 #
 # Usage, from merge/:
-#   python make_moe_configs.py <mistral|llama> --seed S [--gate-mode hidden|random|prompt_mean] [--force]
+#   python make_moe_configs.py <mistral|llama> --seed S [--gate-mode hidden|random|prompt_mean|prompts]
+#                              [--k 16] [--datasets ../datasets] [--force]
 #
 # One expert per token, bf16. The LoRA experts are their
 # convert_to_full_model.sbatch outputs (*_mlp_full), since mergekit-moe takes
 # full models; XSum is already full. Gemma has no mergekit-moe path, so it is
-# not offered. Three routers (--gate-mode), each its own model:
+# not offered. Four routers (--gate-mode), each its own model:
 #   hidden       <stem>_task_moe_4: mergekit's hidden gate with the positive
 #                prompts below. mergekit uses only the LAST token of each prompt
 #                (raw text, no chat template), from the residual stream entering
@@ -28,12 +29,36 @@
 #                the evaluation's format (moe/prompts_<model>.json, from
 #                make_moe_prompts.py; XSum's current 18-24 words prompt, all 150
 #                CLINC150 labels). moe.sbatch does both (--router-prompts).
+#   prompts      <stem>_task_moe_4_prompts: "router 1" of mariopi3's routing
+#                study (origin/moe-routing: merge/moe_routing.py prompts,
+#                results/moe-routing-mistral.md). mergekit's hidden gate, as
+#                hidden, but each expert's positive prompts are 2k (default 32)
+#                real training examples of its task, rendered with the base
+#                model's chat template: k end at the answer position (the last
+#                prompt token, where e.g. crime's answer is decided) and k are
+#                cut at a random token (which may fall inside the answer), since
+#                mergekit reads only each prompt's last token. Sampled with
+#                random.Random(seed) over ../datasets/<task>/... train splits,
+#                exactly as moe_routing.py does, so the same datasets and seed
+#                give mariopi3's prompts (checked: seed 1's crime prompts are
+#                his, 18 Dec 2026). Unlike prompt_mean's (fixed --seed 0), the
+#                examples, and so the router, differ by seed. Needs the
+#                datasets and the base model's tokenizer (gated: HF_TOKEN). The
+#                local datasets/ is incomplete, so the configs are written on
+#                Azure from the datasets mount by job-moe-prompt-configs.yml
+#                (evaluate/Azure/) and committed, like the other configs. The
+#                MoE's router.json (record_prompts_router.py, run after
+#                mergekit-moe by moe.sbatch --prompts-router and
+#                task_merge_job.sh) records gate_mode prompts for provenance.py.
 import argparse
 import json
+import random
 import sys
 from pathlib import Path
 
 import yaml
+
+REPO = Path(__file__).resolve().parent.parent
 
 MODELS = {
     "mistral": {"base": "mistralai/Mistral-7B-Instruct-v0.3", "stem": "mistral_7b"},
@@ -72,7 +97,50 @@ EXPERTS = {
 }
 
 
-def config(model, seed, gate_mode="hidden"):
+# --gate-mode prompts: each task's training data, in EXPERTS' order (as moe_routing.py).
+PROMPT_DATA = {"crime": "crime/crime_dataset", "wine": "wine/wine_dataset",
+               "clinc150": "clinc150/clinc150_labels_dataset", "xsum": "xsum/xsum_prompts"}
+MAX_LEN = 2048
+
+
+def training_conversations(task, datasets):
+    """The task's (user turn, answer) pairs from its train split, as the experts were trained."""
+    from datasets import load_from_disk
+    d = load_from_disk(str(Path(datasets, PROMPT_DATA[task])))["train"]
+    if task == "xsum":
+        return [(r["messages_long"], r["summary"]) for r in d]
+    return [(r["messages"][:1], r["messages"][1]["content"]) for r in d]
+
+
+def encode(tok, user, answer):
+    """Token ids of the chat-formatted conversation, and the prompt's length (moe_routing.py's encode)."""
+    def ids(messages, **kw):  # the template's text (with its BOS), tokenised as is
+        return tok(tok.apply_chat_template(messages, tokenize=False, **kw), add_special_tokens=False)["input_ids"]
+    prompt = ids(user, add_generation_prompt=True)
+    full = ids(user + [{"role": "assistant", "content": answer}])
+    assert full[:len(prompt)] == prompt, "the chat template does not extend the prompt"
+    return full[-MAX_LEN:], max(1, len(prompt) - max(0, len(full) - MAX_LEN))
+
+
+def example_prompts(model, seed, k, datasets):
+    """{task: 2k positive prompts}: k ending at the answer position, k cut at a random token."""
+    from transformers import AutoTokenizer
+    tok = AutoTokenizer.from_pretrained(MODELS[model]["base"])
+    rng = random.Random(seed)
+    out = {}
+    for task in EXPERTS:  # one rng over the tasks in turn, so the order matters
+        texts = []
+        for i, (user, answer) in enumerate(rng.sample(training_conversations(task, datasets), 2 * k)):
+            ids, n = encode(tok, user, answer)
+            cut = n if i < k else rng.randint(min(8, n), len(ids) - 1)
+            # mergekit tokenises the text and adds BOS itself
+            texts.append(tok.decode(ids[:cut]).removeprefix(tok.bos_token or "").lstrip())
+        out[task] = texts
+        print(f"# {task}: {len(texts)} prompts from {Path(datasets, PROMPT_DATA[task])}", file=sys.stderr)
+    return out
+
+
+def config(model, seed, gate_mode="hidden", prompts=None):
     base, stem = MODELS[model]["base"], MODELS[model]["stem"]
     # gate_mode random: each layer's router is a random projection of the token's
     # hidden state (torch.randn, drawn under mergekit-moe's --random-seed, which
@@ -80,18 +148,19 @@ def config(model, seed, gate_mode="hidden"):
     # nothing about the tasks: the control for the hidden gate. It uses no
     # prompts, so none are written. prompt_mean is built the same way, its
     # router then replaced by set_moe_router.py.
-    mergekit_gate = "random" if gate_mode == "prompt_mean" else gate_mode
-    def expert(task, name, prompts):
+    # prompts is mergekit's hidden gate with example_prompts() as the positive prompts.
+    mergekit_gate = {"prompt_mean": "random", "prompts": "hidden"}.get(gate_mode, gate_mode)
+    def expert(task, name, task_prompts):
         e = {"source_model": f"../models/{task}/seed_{seed}/{name.format(stem=stem)}"}
         if mergekit_gate != "random":
-            e["positive_prompts"] = prompts
+            e["positive_prompts"] = prompts[task] if gate_mode == "prompts" else task_prompts
         return e
     return {
         "base_model": base,
         "gate_mode": mergekit_gate,
         "experts_per_token": 1,
         "dtype": "bfloat16",
-        "experts": [expert(task, name, prompts) for task, (name, prompts) in EXPERTS.items()],
+        "experts": [expert(task, name, task_prompts) for task, (name, task_prompts) in EXPERTS.items()],
     }
 
 
@@ -106,9 +175,14 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("model", choices=MODELS)
     ap.add_argument("--seed", type=int, required=True, help="the seed the experts were trained with")
-    ap.add_argument("--gate-mode", choices=["hidden", "random", "prompt_mean"], default="hidden",
+    ap.add_argument("--gate-mode", choices=["hidden", "random", "prompt_mean", "prompts"], default="hidden",
                     help="hidden: mergekit's gate from task prompts; random: the control; "
-                         "prompt_mean: set_moe_router.py's gate from example prompts")
+                         "prompt_mean: set_moe_router.py's gate from example prompts; "
+                         "prompts: mergekit's hidden gate from 2k chat-formatted training examples per task")
+    ap.add_argument("--k", type=int, default=16,
+                    help="prompts: k examples per task end at the answer position, k at a random token")
+    ap.add_argument("--datasets", default=str(REPO / "datasets"),
+                    help="prompts: the datasets folder (on Azure, the datasets mount at <repo>/datasets)")
     ap.add_argument("--force", action="store_true", help="overwrite an existing config")
     args = ap.parse_args()
     path, out = names(args.model, args.seed, args.gate_mode)
@@ -116,16 +190,28 @@ def main():
         print(f"# {path} exists, left as it is (--force to overwrite)", file=sys.stderr)
     else:
         path.parent.mkdir(parents=True, exist_ok=True)
+        prompts = None
+        if args.gate_mode == "prompts":
+            prompts = example_prompts(args.model, args.seed, args.k, args.datasets)
         what = {"random": "# Randomly routed (gate_mode random): the control for the prompt-routed MoE.\n",
                 "prompt_mean": "# Built with a random router, which moe.sbatch --router-prompts then replaces\n"
                                f"# (set_moe_router.py, moe/prompts_{args.model}.json): gate_mode prompt_mean.\n",
+                "prompts": f"# gate_mode prompts (mariopi3's router 1): mergekit's hidden gate, each expert's positive\n"
+                           f"# prompts {2 * args.k} chat-formatted training examples of its task, {args.k} ending at the\n"
+                           f"# answer position and {args.k} at a random token. Written once from the Azure datasets\n"
+                           f"# (evaluate/Azure/job-moe-prompt-configs.yml) and committed; record_prompts_router.py\n"
+                           f"# reads the next line into the MoE's router.json.\n"
+                           + "# prompts_router: " + json.dumps(
+                               {"k": args.k, "sampling_seed": args.seed, "datasets": args.datasets,
+                                "datasets_resolved": str(Path(args.datasets).resolve()),
+                                "train_splits": {t: PROMPT_DATA[t] for t in EXPERTS}}) + "\n",
                 }.get(args.gate_mode, "")
         path.write_text(
             f"# Sparse MoE of the four MLP-only {args.model} task experts, seed {args.seed}: crime, wine,\n"
             "# CLINC150, XSum (see make_moe_configs.py, and moe/mistral_task_moe_4_seed_1_config.yaml\n"
             "# for what each setting does). Run with moe.sbatch (mergekit-moe).\n"
             + what
-            + yaml.safe_dump(config(args.model, args.seed, args.gate_mode), sort_keys=False,
+            + yaml.safe_dump(config(args.model, args.seed, args.gate_mode, prompts), sort_keys=False,
                              allow_unicode=True, width=1000))
         print(f"# wrote {path}", file=sys.stderr)
     print(path, out)

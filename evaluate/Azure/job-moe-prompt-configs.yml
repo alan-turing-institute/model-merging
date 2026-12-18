@@ -1,0 +1,35 @@
+$schema: https://azuremlschemas.azureedge.net/latest/commandJob.schema.json
+type: command
+display_name: moe-prompt-configs
+experiment_name: task-merging-seeds-4-5
+description: >-
+  Writes the gate_mode prompts task-MoE configs (mariopi3's router 1,
+  merge/make_moe_configs.py --gate-mode prompts) from the datasets in blob
+  storage, into outputs/moe/, to be downloaded and committed to merge/moe/
+  before submit_task_merges.sh runs moe:<model>:prompts. See
+  moe_prompt_configs_job.sh. Submit from evaluate/Azure/:
+    az ml job create -f job-moe-prompt-configs.yml
+      --set inputs.models="mistral" inputs.seeds="1 2 3 4 5"
+            environment_variables.HF_TOKEN=$HF_TOKEN
+  (HF_TOKEN is visible in the job's settings, as for the other jobs.)
+
+# The repo root (see .amlignore there): needs merge/ and train/clinc150_domains.json.
+code: ../..
+command: >-
+  bash evaluate/Azure/moe_prompt_configs_job.sh ${{inputs.datasets}} outputs
+  "${{inputs.models}}" "${{inputs.seeds}}"
+
+environment: azureml:model-merging-uv:1
+compute: azureml:cpu-cluster
+resources:
+  instance_count: 1
+limits:
+  timeout: 3600
+
+inputs:
+  datasets:
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/model-merging/datasets/
+    mode: ro_mount
+  models: mistral        # mistral and/or llama, space separated
+  seeds: "1 2 3 4 5"

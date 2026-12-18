@@ -8,7 +8,7 @@
 #   task_merging/<gemma|mistral|llama>/  base_<task>.json
 #     seed_<S>/  expert_<task>.json  expert_<expert>_on_<task>.json
 #                <method>/<task>.json  moe/<task>.json  moe_random/<task>.json
-#                moe_prompt_mean/<task>.json
+#                moe_prompt_mean/<task>.json  moe_prompts/<task>.json
 # (expert_<task>.json is an expert on its own task; expert_<expert>_on_<task>.json
 # one on another task, from submit_expert_cross_evals.sh.)
 #
@@ -137,9 +137,9 @@ def targets(h):
         if stem and task_dir in TASKS:
             return [f"task_merging/{STEMS[stem]}/seed_{s}/expert_{task_dir}_on_{t}.json"]
     # ...and the dense merges and the MoE, on all four.
-    # The MoE is moe/; its other routers (<stem>_task_moe_4_random, _prompt_mean)
-    # moe_random/ and moe_prompt_mean/.
-    if m := re.search(rf"models/task_merge/seed_(\d)/([a-z0-9_]+?)_task_(?:merge_4_({METHODS})|(moe)_4(_random|_prompt_mean)?)/provenance\.json$", prov):
+    # The MoE is moe/; its other routers (<stem>_task_moe_4_random, _prompt_mean,
+    # _prompts) moe_random/, moe_prompt_mean/ and moe_prompts/.
+    if m := re.search(rf"models/task_merge/seed_(\d)/([a-z0-9_]+?)_task_(?:merge_4_({METHODS})|(moe)_4(_random|_prompt_mean|_prompts)?)/provenance\.json$", prov):
         s, stem, method, moe, router = m.groups()
         if stem in STEMS:
             return [f"task_merging/{STEMS[stem]}/seed_{s}/{method or moe + (router or '')}/{t}.json"]

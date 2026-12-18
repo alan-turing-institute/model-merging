@@ -8,12 +8,12 @@
 #SBATCH --output=../evaluate/slurm/%x-%j.out
 # Measures a task MoE's routing (moe_router_probe.py) on its evaluated inputs.
 # Usage, from merge/:
-#   sbatch moe_router_probe.sbatch <mistral|llama> <seed> [hidden|random|prompt_mean] [--limit N]
+#   sbatch moe_router_probe.sbatch <mistral|llama> <seed> [hidden|random|prompt_mean|prompts] [--limit N]
 # Reads ../models/task_merge/seed_<S>/<stem>_task_moe_4[_random] and its result
 # JSONs, ../results/task_merging/<model>/seed_<S>/moe[_random]/, and writes
 # routing.json there.
 set -euo pipefail
-USAGE="usage: sbatch moe_router_probe.sbatch <mistral|llama> <seed> [hidden|random|prompt_mean] [--limit N]"
+USAGE="usage: sbatch moe_router_probe.sbatch <mistral|llama> <seed> [hidden|random|prompt_mean|prompts] [--limit N]"
 MODEL=${1:?$USAGE}; SEED=${2:?$USAGE}; GATE=${3:-hidden}; shift $(( $# < 3 ? $# : 3 ))
 case $MODEL in mistral) STEM=mistral_7b ;; llama) STEM=llama3_8b ;; *) echo "$USAGE" >&2; exit 1 ;; esac
 TAG=; [[ $GATE == hidden ]] || TAG=_$GATE

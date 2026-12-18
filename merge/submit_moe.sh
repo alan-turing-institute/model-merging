@@ -4,13 +4,16 @@
 # the dense task merges (submit_task_merges.sh): 5 jobs.
 #
 # Usage, from merge/:
-#   bash submit_moe.sh <mistral|llama> <seed> [--gate-mode hidden|random|prompt_mean] [--submit]
+#   bash submit_moe.sh <mistral|llama> <seed> [--gate-mode hidden|random|prompt_mean|prompts] [--submit]
 #
 # --gate-mode (make_moe_configs.py) picks the router: hidden (the default,
 # <stem>_task_moe_4), random (the control, <stem>_task_moe_4_random, jobs
-# moe_random_* and eval_moe_random_*) or prompt_mean (<stem>_task_moe_4_prompt_mean,
+# moe_random_* and eval_moe_random_*), prompt_mean (<stem>_task_moe_4_prompt_mean,
 # router from moe/prompts_<model>.json via set_moe_router.py; jobs
-# moe_prompt_mean_* and eval_moe_prompt_mean_*).
+# moe_prompt_mean_* and eval_moe_prompt_mean_*) or prompts (mariopi3's router 1,
+# <stem>_task_moe_4_prompts: mergekit's hidden gate from training examples, its
+# committed config from job-moe-prompt-configs.yml; jobs moe_prompts_* and
+# eval_moe_prompts_*).
 #
 # The MoE waits for the jobs that make its experts, found by name: the three
 # conversions (convert_<task>_<model>_s<S>) and the XSum KD run
@@ -19,7 +22,7 @@
 # script stops. Without --submit it prints the sbatch commands only.
 set -euo pipefail
 cd "$(dirname "$0")"
-USAGE="usage: bash submit_moe.sh <mistral|llama> <seed> [--gate-mode hidden|random|prompt_mean] [--submit]"
+USAGE="usage: bash submit_moe.sh <mistral|llama> <seed> [--gate-mode hidden|random|prompt_mean|prompts] [--submit]"
 MODEL=${1:?$USAGE}; SEED=${2:?$USAGE}; shift 2
 SUBMIT=false; GATE=hidden
 while (($#)); do
@@ -38,6 +41,12 @@ if [[ -f SKIP_SEEDS ]] && grep -qx "$SEED" SKIP_SEEDS; then
   echo "  skip   seed $SEED (listed in merge/SKIP_SEEDS)" >&2; exit 0
 fi
 
+if [[ $GATE == prompts ]]; then
+  # Written from the Azure datasets (evaluate/Azure/job-moe-prompt-configs.yml)
+  # and committed: make_moe_configs.py would need datasets/ and transformers.
+  c=moe/${MODEL}_task_moe_4_prompts_seed_${SEED}_config.yaml
+  [[ -f $c ]] || { echo "no $c: written by evaluate/Azure/job-moe-prompt-configs.yml" >&2; exit 1; }
+fi
 read -r CONFIG OUT < <(python3 make_moe_configs.py "$MODEL" --seed "$SEED" --gate-mode "$GATE" 2>/dev/null)
 [[ -n ${OUT:-} ]] || { echo "make_moe_configs.py failed" >&2; exit 1; }
 MOE_ARGS=(--seed "$SEED")
@@ -46,6 +55,7 @@ if [[ $GATE == prompt_mean ]]; then
   [[ -f $PROMPTS ]] || { echo "no $PROMPTS: run make_moe_prompts.py $MODEL first" >&2; exit 1; }
   MOE_ARGS+=(--router-prompts "$PROMPTS")
 fi
+if [[ $GATE == prompts ]]; then MOE_ARGS+=(--prompts-router); fi
 if [[ -f $OUT/provenance.json ]]; then echo "  done   $OUT" >&2; exit 0; fi
 [[ -e $OUT ]] && { echo "INCOMPLETE $OUT has no provenance.json: move it aside" >&2; exit 1; }
 

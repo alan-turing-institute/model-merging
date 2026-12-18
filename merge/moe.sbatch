@@ -26,19 +26,24 @@
 # --router-prompts <moe/prompts_<model>.json>: after mergekit-moe, replace the
 # router with one built from those example prompts (set_moe_router.py: gate_mode
 # prompt_mean, described in <output_dir>/router.json).
+# --prompts-router: the config is make_moe_configs.py --gate-mode prompts
+# (mergekit's hidden gate from training examples); record_prompts_router.py
+# writes <output_dir>/router.json so provenance.py records gate_mode prompts.
 # Run it online (HF_HUB_OFFLINE unset): mergekit lists a Hub base model's files.
 set -euo pipefail
-USAGE="usage: sbatch moe.sbatch <moe_config.yaml> <output_dir> [--seed <n>] [--router-prompts <json>] [mergekit-moe args...]"
+USAGE="usage: sbatch moe.sbatch <moe_config.yaml> <output_dir> [--seed <n>] [--router-prompts <json> | --prompts-router] [mergekit-moe args...]"
 CONFIG=${1:?$USAGE}
 OUTPUT_DIR=${2:?$USAGE}
 shift 2
 SEED=42
 ROUTER_PROMPTS=
+PROMPTS_ROUTER=
 ARGS=()
 while (( $# )); do
   case $1 in
     --seed) SEED=${2:?$USAGE}; shift 2 ;;
     --router-prompts) ROUTER_PROMPTS=${2:?$USAGE}; shift 2 ;;
+    --prompts-router) PROMPTS_ROUTER=1; shift ;;
     *) ARGS+=("$1"); shift ;;
   esac
 done
@@ -66,6 +71,9 @@ uv run mergekit-moe "$CONFIG" "$OUTPUT_DIR" --cuda --lazy-unpickle --allow-crime
 
 if [[ -n $ROUTER_PROMPTS ]]; then
   uv run python set_moe_router.py "$OUTPUT_DIR" "$ROUTER_PROMPTS"
+fi
+if [[ -n $PROMPTS_ROUTER ]]; then
+  uv run python record_prompts_router.py "$CONFIG" "$OUTPUT_DIR"
 fi
 
 # mergekit-moe copies base_model's config.json but writes no
