@@ -1,0 +1,8 @@
+# Router probes, seed 2: Mistral and Llama x hidden, random, prompt_mean
+# <model> <seed> <gate>
+mistral 2 hidden
+mistral 2 random
+mistral 2 prompt_mean
+llama 2 hidden
+llama 2 random
+llama 2 prompt_mean

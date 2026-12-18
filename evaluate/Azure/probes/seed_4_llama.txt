@@ -1,0 +1,5 @@
+# Router probes 18 Nov 2026: llama, seed 4
+# <model> <seed> <gate>
+llama 4 hidden
+llama 4 random
+llama 4 prompt_mean

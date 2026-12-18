@@ -1,0 +1,62 @@
+seed	job	azure_job
+4	dense:gemma	gray_peach_nyrlcm16ww
+5	dense:gemma	khaki_carnival_0jxhzg33n2
+4	dense:mistral	bold_horse_90qvt71hxh
+4	dense:llama	mighty_vulture_gh9s0xyssr
+4	moe:mistral:hidden	green_dress_fp9c3dxrr7
+4	moe:mistral:random	serene_oxygen_zg1pcjsvf6
+4	moe:mistral:prompt_mean	upbeat_mangos_hj3pl149sl
+4	moe:llama:hidden	shy_fork_05xd62fjmz
+4	moe:llama:random	placid_stamp_5342gnbdd0
+4	moe:llama:prompt_mean	olden_melon_msfs8q9kqb
+5	dense:mistral	cyan_jackal_05h0z278r7
+5	dense:llama	lemon_goat_6463h4hgz9
+5	moe:mistral:hidden	FAILED	cancelled gray_spinach_k4k9d2mjsr (Mistral MoE XSum OOM; rerun at batch_size=1)
+5	moe:mistral:random	FAILED	cancelled silver_egg_rrhgcjbxv6 (Mistral MoE XSum OOM; rerun at batch_size=1)
+5	moe:mistral:prompt_mean	FAILED	cancelled polite_spider_9sk1m04svq (Mistral MoE XSum OOM; rerun at batch_size=1)
+5	moe:llama:hidden	neat_room_jgvlwj3bgd
+5	moe:llama:random	coral_vase_8yyfzn772z
+5	moe:llama:prompt_mean	witty_cart_v6443f2q8n
+1	moe:mistral:hidden	FAILED	cancelled witty_arm_8zflf08613 (Mistral MoE XSum OOM; rerun at batch_size=1)
+1	moe:llama:hidden	clever_board_h580xn7pj8
+2	moe:mistral:hidden	FAILED	cancelled gifted_ocean_spnq1dcqh3 (Mistral MoE XSum OOM; rerun at batch_size=1)
+2	moe:llama:hidden	blue_hand_d8w25b4pz5
+3	moe:mistral:hidden	FAILED	cancelled elated_skin_0gxyyxhmj1 (Mistral MoE XSum OOM; rerun at batch_size=1)
+3	moe:llama:hidden	honest_sheep_q5j1hs5ch6
+5	moe:mistral:hidden	silly_gold_f071r7fh2k
+5	moe:mistral:random	sincere_school_2v451f4scr
+5	moe:mistral:prompt_mean	blue_nerve_cjd6yb2sw7
+1	moe:mistral:hidden	nice_nail_6qbttqsw85
+2	moe:mistral:hidden	affable_loquat_qzxmj3xqp3
+3	moe:mistral:hidden	joyful_eye_tqyt5rgw85
+4	moe:mistral:hidden	blue_shark_vhbg405vgx
+4	moe:mistral:random	keen_board_jt276nw5t3
+4	moe:mistral:prompt_mean	orange_jelly_rqtr1s84bc
+4	moe:llama:hidden	funny_napa_m478zsjfcd
+4	moe:llama:random	keen_van_fjwz8j4xrh
+4	moe:llama:prompt_mean	serene_melon_my546k6jsw
+5	moe:llama:hidden	khaki_grass_56yw34x71b
+5	moe:llama:random	coral_knee_394yzx8vyb
+5	moe:llama:prompt_mean	icy_oven_qxy58h4m7m
+1	moe:llama:hidden	polite_rhubarb_skd0r6ytv0
+2	moe:llama:hidden	mango_oil_d5mhd2xzw4
+3	moe:llama:hidden	orange_puppy_127wntw9q4
+4	moe:mistral:hidden	nice_band_n6r0vr6skx
+4	moe:llama:hidden	ashy_ocean_z2bkqctx13
+4	moe:mistral:random	olive_collar_rfx9mcpxjx
+4	moe:mistral:prompt_mean	purple_angle_df3t3mh901
+5	moe:mistral:hidden	jolly_kitten_8vqcpf1yzp
+5	moe:mistral:random	quiet_iron_wc09y9d0hw
+5	moe:mistral:prompt_mean	good_frame_8g5j3nfq74
+1	moe:mistral:hidden	olden_sponge_4ywwr9rh69
+2	moe:mistral:hidden	purple_sand_fr52358zvs
+3	moe:mistral:hidden	careful_egg_7bm6mf3m7v
+4	moe:llama:random	frank_kitten_s9hh6vl4js
+4	moe:llama:prompt_mean	nice_fennel_0ndm4rqqcy
+5	moe:llama:hidden	upbeat_shampoo_68spbgwp7p
+5	moe:llama:random	willing_bone_zrz2t2t4fg
+5	moe:llama:prompt_mean	witty_pig_wtbxkj2sn0
+1	moe:llama:hidden	kind_pasta_0nv2h53jx6
+2	moe:llama:hidden	frosty_spring_m5zhwbg0mq
+3	moe:llama:hidden	amusing_stem_6p3324ylfj
+1	dense:mistral:arcee_fusion_reversed	blue_cushion_g3j7lvly0p

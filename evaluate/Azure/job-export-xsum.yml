@@ -1,0 +1,192 @@
+$schema: https://azuremlschemas.azureedge.net/latest/commandJob.schema.json
+type: command
+display_name: export-xsum-data-parallel
+experiment_name: export-results
+description: >-
+  export_results.py over Isambard's eval logs and the Azure eval jobs of
+  13 Nov 2026 (seed3_v2, xsum_cross_v2, xsum_dp_experts_v2) and the XSum
+  data-parallel merge jobs of 17-18 Nov 2026 (merges/jobs.tsv), on CPU
+  (export_job.sh). Outputs only the files it changed in results/.
+
+# The repo root (see .amlignore there): needs evaluate/.
+code: ../..
+command: >-
+  bash evaluate/Azure/export_job.sh ${{inputs.project}} ${{outputs.export}}
+  "${{inputs.folders}}" ${{inputs.l01}} ${{inputs.l02}} ${{inputs.l03}} ${{inputs.l04}} ${{inputs.l05}} ${{inputs.l06}} ${{inputs.l07}} ${{inputs.l08}} ${{inputs.l09}} ${{inputs.l10}} ${{inputs.l11}} ${{inputs.l12}} ${{inputs.l13}} ${{inputs.l14}} ${{inputs.l15}} ${{inputs.l16}} ${{inputs.l17}} ${{inputs.l18}} ${{inputs.l19}} ${{inputs.l20}} ${{inputs.l21}} ${{inputs.l22}} ${{inputs.l23}} ${{inputs.l24}} ${{inputs.l25}} ${{inputs.l26}} ${{inputs.l27}} ${{inputs.l28}} ${{inputs.l29}} ${{inputs.l30}} ${{inputs.l31}} ${{inputs.l32}} ${{inputs.l33}} ${{inputs.l34}} ${{inputs.l35}} ${{inputs.l36}} ${{inputs.l37}} ${{inputs.l38}} ${{inputs.l39}}
+
+environment: azureml:model-merging-uv:1
+compute: azureml:cpu-cluster
+resources:
+  instance_count: 1
+limits:
+  timeout: 7200
+
+inputs:
+  # The project tree from Isambard: models/ (provenance.json), evaluate/logs/, results/.
+  project:
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/model-merging/
+    mode: ro_mount
+  folders: "xsum_data_parallel_gemma"
+  # The logs outputs of the Azure eval and merge jobs (39).
+  l01:  # seed3_v2 batch_01
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/azureml/lemon_plum_s9qhz8v6q5/logs/
+    mode: ro_mount
+  l02:  # seed3_v2 batch_02
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/azureml/mighty_squash_mwzj0vts86/logs/
+    mode: ro_mount
+  l03:  # seed3_v2 batch_03
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/azureml/clever_school_fkn6hmty4q/logs/
+    mode: ro_mount
+  l04:  # seed3_v2 batch_04
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/azureml/lucid_arch_b2lbwr8j8k/logs/
+    mode: ro_mount
+  l05:  # seed3_v2 batch_05
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/azureml/loving_crayon_y46fk3cjbx/logs/
+    mode: ro_mount
+  l06:  # seed3_v2 batch_06
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/azureml/sharp_head_6d7rv50n2m/logs/
+    mode: ro_mount
+  l07:  # seed3_v2 batch_07
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/azureml/boring_ocean_360vvvtycj/logs/
+    mode: ro_mount
+  l08:  # seed3_v2 batch_08
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/azureml/willing_river_3006zm07p3/logs/
+    mode: ro_mount
+  l09:  # xsum_cross_v2 batch_01
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/azureml/olden_watch_y7xjz5pb6q/logs/
+    mode: ro_mount
+  l10:  # xsum_cross_v2 batch_02
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/azureml/ivory_jicama_bw3kx5mc0k/logs/
+    mode: ro_mount
+  l11:  # xsum_cross_v2 batch_03
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/azureml/bubbly_pen_q9ycp2szd8/logs/
+    mode: ro_mount
+  l12:  # xsum_cross_v2 batch_04
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/azureml/brave_cumin_q6dlk486dx/logs/
+    mode: ro_mount
+  l13:  # xsum_cross_v2 batch_05
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/azureml/crimson_office_kdtkhgdbg4/logs/
+    mode: ro_mount
+  l14:  # xsum_cross_v2 batch_06
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/azureml/great_yuca_v1443g3zsd/logs/
+    mode: ro_mount
+  l15:  # xsum_cross_v2 batch_07
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/azureml/eager_cord_0sc6kwwbbv/logs/
+    mode: ro_mount
+  l16:  # xsum_cross_v2 batch_08
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/azureml/mango_pumpkin_mj5bgc31g7/logs/
+    mode: ro_mount
+  l17:  # xsum_dp_experts_v2 batch_01
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/azureml/blue_leather_x6n330zpjq/logs/
+    mode: ro_mount
+  l18:  # xsum_dp_experts_v2 batch_02
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/azureml/bold_brain_634wyhdgtb/logs/
+    mode: ro_mount
+  l19:  # xsum_dp_experts_v2 batch_03
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/azureml/tidy_bean_k2wn1127tm/logs/
+    mode: ro_mount
+  l20:  # xsum_dp_experts_v2 batch_04
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/azureml/great_ocean_t4hgqvj38z/logs/
+    mode: ro_mount
+  l21:  # xsum_dp_experts_v2 batch_05
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/azureml/serene_board_s036p1rx7r/logs/
+    mode: ro_mount
+  l22:  # xsum_dp_experts_v2 batch_06
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/azureml/amusing_bee_d81vkk744n/logs/
+    mode: ro_mount
+  l23:  # xsum_dp_experts_v2 batch_07
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/azureml/cyan_rain_b5mngggrsz/logs/
+    mode: ro_mount
+  l24:  # xsum_dp_experts_v2 batch_08
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/azureml/good_pasta_knn2jdlbd6/logs/
+    mode: ro_mount
+  l25:  # XSum merge seed 1 split 2
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/azureml/red_nutmeg_x8vc38qb74/logs/
+    mode: ro_mount
+  l26:  # XSum merge seed 1 split 4
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/azureml/olden_milk_74zs9f5xgy/logs/
+    mode: ro_mount
+  l27:  # XSum merge seed 1 split 8
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/azureml/sleepy_river_vcflqxcvm0/logs/
+    mode: ro_mount
+  l28:  # XSum merge seed 2 split 2
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/azureml/cyan_lunch_yr2tkw7nc8/logs/
+    mode: ro_mount
+  l29:  # XSum merge seed 2 split 4
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/azureml/plum_net_7bw40c0x09/logs/
+    mode: ro_mount
+  l30:  # XSum merge seed 2 split 8
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/azureml/olive_cartoon_wmlxhjl2w2/logs/
+    mode: ro_mount
+  l31:  # XSum merge seed 3 split 2
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/azureml/happy_orange_sqc48fs49b/logs/
+    mode: ro_mount
+  l32:  # XSum merge seed 3 split 4
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/azureml/modest_squash_b2982x303j/logs/
+    mode: ro_mount
+  l33:  # XSum merge seed 3 split 8
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/azureml/keen_shampoo_fdl50c246j/logs/
+    mode: ro_mount
+  l34:  # XSum merge seed 4 split 2
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/azureml/yellow_crowd_kvccxq1nlx/logs/
+    mode: ro_mount
+  l35:  # XSum merge seed 4 split 4
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/azureml/lucid_neck_590h6ly4l8/logs/
+    mode: ro_mount
+  l36:  # XSum merge seed 4 split 8
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/azureml/strong_bone_wghv20pxt8/logs/
+    mode: ro_mount
+  l37:  # XSum merge seed 5 split 2
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/azureml/sweet_feijoa_6l3s1n3bhf/logs/
+    mode: ro_mount
+  l38:  # XSum merge seed 5 split 4
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/azureml/great_answer_cmh6633gfz/logs/
+    mode: ro_mount
+  l39:  # XSum merge seed 5 split 8 (resumed by quirky_library_rknjkf9vc1)
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/azureml/eager_king_8q6rzpy4f5/logs/
+    mode: ro_mount
+
+outputs:
+  export:
+    type: uri_folder
+    mode: upload

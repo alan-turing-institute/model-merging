@@ -1,0 +1,5 @@
+# Router probes 18 Nov 2026: mistral, seed 5
+# <model> <seed> <gate>
+mistral 5 hidden
+mistral 5 random
+mistral 5 prompt_mean

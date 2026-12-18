@@ -1,0 +1,6 @@
+# seed3 batch 4: 4 evals, ~26 min on one A100
+# <name> <task> <model, relative to evaluate/> [inspect eval args...]
+eval_tm_crime_mistral_dare_ties_s3 crime ../models/task_merge/seed_3/mistral_7b_task_merge_4_dare_ties
+eval_tm_clinc150_mistral_dare_ties_s3 clinc150 ../models/task_merge/seed_3/mistral_7b_task_merge_4_dare_ties -T prompt_variant=labels
+eval_tm_xsum_mistral_dare_ties_s3 xsum ../models/task_merge/seed_3/mistral_7b_task_merge_4_dare_ties -T prompt_variant=long
+eval_tm_clinc150_gemma_slerp_s3 clinc150 ../models/task_merge/seed_3/gemma3_4b_task_merge_4_slerp -T prompt_variant=labels

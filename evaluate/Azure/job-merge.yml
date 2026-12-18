@@ -1,0 +1,104 @@
+$schema: https://azuremlschemas.azureedge.net/latest/commandJob.schema.json
+type: command
+display_name: merge-xsum-s1-split2
+experiment_name: xsum-data-parallel-merges
+description: >-
+  The 7 XSum data-parallel merges of one seed and split, each then evaluated,
+  on one A100 node (merge_job.sh). Submit with submit_xsum_merges.sh, which
+  sets the seed, split, upload paths, HF_TOKEN and GIT_COMMIT; the defaults
+  here are seed 1, split 2.
+
+# The repo root (see .amlignore there): needs merge/, evaluate/, provenance.py, fix_eos.py.
+code: ../..
+command: >-
+  bash evaluate/Azure/merge_job.sh ${{inputs.project}} ${{inputs.datasets}}
+  ${{inputs.seed}} ${{inputs.n}} ${{outputs.logs}} ${{outputs.intermediate}}
+  linear=${{outputs.linear}} ties=${{outputs.ties}} dare_ties=${{outputs.dare_ties}}
+  task_arithmetic=${{outputs.task_arithmetic}} model_stock=${{outputs.model_stock}}
+  slerp=${{outputs.slerp}} arcee_fusion=${{outputs.arcee_fusion}}
+
+environment: azureml:model-merging-uv:1
+# Low priority (Spot since Mar 2026): ~1/5 the price, but a node can be
+# pre-empted. The job is restartable (see its script), whether Azure reruns it
+# or it is resubmitted with RESUME=<job> (submit script). The submit scripts
+# can override this with COMPUTE=a100-cluster (dedicated).
+compute: azureml:a100-lowpri
+resources:
+  instance_count: 1
+limits:
+  timeout: 21600
+
+environment_variables:
+  PYTORCH_CUDA_ALLOC_CONF: expandable_segments:True
+  # Azure ML's mounts cache on the node's 64 GB job disk (disk probes, 16 Nov
+  # 2026). The experts are read once, sequentially, while merge_job.sh copies
+  # them to the NVMe disk: Microsoft's settings for that stream with no disk
+  # cache. The cache for the outputs (finished models copied in) must leave
+  # 20 GB of the job disk free. See disk_cache_test.sh (job-disk-cache-test.yml).
+  # Source: https://learn.microsoft.com/en-us/azure/machine-learning/how-to-read-write-data-v2
+  # ("Available mount settings").
+  DATASET_MOUNT_BLOCK_BASED_CACHE_ENABLED: "true"
+  DATASET_MOUNT_BLOCK_FILE_CACHE_ENABLED: "false"
+  DATASET_MOUNT_MEMORY_CACHE_SIZE: "0"
+  DATASET_MOUNT_READ_BUFFER_BLOCK_COUNT: "80"
+  DATASET_MOUNT_CACHE_SIZE: "-20 GB"
+
+inputs:
+  project:
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/model-merging/
+    mode: ro_mount
+  datasets:
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/model-merging/datasets/
+    mode: ro_mount
+  seed: 1
+  n: 2
+
+# Each merged model goes to its own new folder beside the experts in blob
+# storage, as on Isambard. merge_job.sh makes it on the NVMe disk and copies it
+# into this read-write mount only once the merge has succeeded, removing a
+# partial copy if that copy fails. Only a job killed during a copy can leave a
+# partial folder; merge_job.sh remakes it if this job made it, and otherwise refuses folders that already exist, so delete it
+# before a resubmit. (With mode: upload, outputs were held on the node's 64 GB
+# job disk until the job ended: the jobs of 13 Nov 2026 failed with
+# DiskFullError.) The eval logs (small) go to a new folder per job.
+outputs:
+  # Eval logs and summaries: a new folder per job (or the folder of the job a
+  # resubmission resumes). Read-write mount, so the evals finished before a
+  # pre-emption are kept and not rerun; each log is copied in once finished.
+  logs:
+    type: uri_folder
+    mode: rw_mount
+  intermediate:
+    type: uri_folder
+    mode: rw_mount
+    path: azureml://datastores/workspaceblobstore/paths/model-merging/models/xsum/seed_1/split_2/intermediate/
+  linear:
+    type: uri_folder
+    mode: rw_mount
+    path: azureml://datastores/workspaceblobstore/paths/model-merging/models/xsum/seed_1/split_2/gemma3_4b_xsum_gold_long_merge_2_linear/
+  ties:
+    type: uri_folder
+    mode: rw_mount
+    path: azureml://datastores/workspaceblobstore/paths/model-merging/models/xsum/seed_1/split_2/gemma3_4b_xsum_gold_long_merge_2_ties/
+  dare_ties:
+    type: uri_folder
+    mode: rw_mount
+    path: azureml://datastores/workspaceblobstore/paths/model-merging/models/xsum/seed_1/split_2/gemma3_4b_xsum_gold_long_merge_2_dare_ties/
+  task_arithmetic:
+    type: uri_folder
+    mode: rw_mount
+    path: azureml://datastores/workspaceblobstore/paths/model-merging/models/xsum/seed_1/split_2/gemma3_4b_xsum_gold_long_merge_2_task_arithmetic/
+  model_stock:
+    type: uri_folder
+    mode: rw_mount
+    path: azureml://datastores/workspaceblobstore/paths/model-merging/models/xsum/seed_1/split_2/gemma3_4b_xsum_gold_long_merge_2_model_stock/
+  slerp:
+    type: uri_folder
+    mode: rw_mount
+    path: azureml://datastores/workspaceblobstore/paths/model-merging/models/xsum/seed_1/split_2/gemma3_4b_xsum_gold_long_merge_2_slerp/
+  arcee_fusion:
+    type: uri_folder
+    mode: rw_mount
+    path: azureml://datastores/workspaceblobstore/paths/model-merging/models/xsum/seed_1/split_2/gemma3_4b_xsum_gold_long_merge_2_arcee_fusion/

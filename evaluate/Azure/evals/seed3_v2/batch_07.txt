@@ -1,0 +1,8 @@
+# seed3_v2 batch 7: 6 evals, ~26 min on one A100
+# <name> <task> <model, relative to evaluate/> [inspect eval args...]
+eval_tm_crime_llama_dare_ties_s3 crime ../models/task_merge/seed_3/llama3_8b_task_merge_4_dare_ties
+eval_tm_wine_llama_dare_ties_s3 wine ../models/task_merge/seed_3/llama3_8b_task_merge_4_dare_ties
+eval_tm_clinc150_llama_dare_ties_s3 clinc150 ../models/task_merge/seed_3/llama3_8b_task_merge_4_dare_ties -T prompt_variant=labels
+eval_tm_clinc150_gemma_task_arithmetic_s3 clinc150 ../models/task_merge/seed_3/gemma3_4b_task_merge_4_task_arithmetic -T prompt_variant=labels
+eval_tm_crime_llama_arcee_fusion_s3 crime ../models/task_merge/seed_3/llama3_8b_task_merge_4_arcee_fusion
+eval_tm_wine_llama_arcee_fusion_s3 wine ../models/task_merge/seed_3/llama3_8b_task_merge_4_arcee_fusion

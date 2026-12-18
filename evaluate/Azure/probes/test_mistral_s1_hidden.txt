@@ -1,0 +1,3 @@
+# Test: the one MoE probed on Isambard too (results/.../mistral/seed_1/moe/routing.json), to compare.
+# <model> <seed> <gate>
+mistral 1 hidden

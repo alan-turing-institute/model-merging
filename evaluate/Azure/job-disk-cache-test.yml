@@ -1,0 +1,40 @@
+$schema: https://azuremlschemas.azureedge.net/latest/commandJob.schema.json
+type: command
+display_name: disk-cache-test-a100
+experiment_name: infra-probes
+description: >-
+  Tests merge_job.sh's disk set-up: NVMe scratch, streaming expert reads with
+  no disk cache, and a capped write cache for rw_mount outputs (disk_cache_test.sh).
+
+code: ../..
+command: >-
+  bash evaluate/Azure/disk_cache_test.sh ${{inputs.project}} ${{outputs.rwtest}}
+
+environment: azureml:model-merging-uv:1
+compute: azureml:a100-cluster
+resources:
+  instance_count: 1
+limits:
+  timeout: 3600
+
+# As job-merge.yml, except DATASET_MOUNT_CACHE_SIZE: here the cache must leave
+# 45 GB of the ~59 GB free, so the 25 GB of test writes would exceed it.
+environment_variables:
+  DATASET_MOUNT_BLOCK_BASED_CACHE_ENABLED: "true"
+  DATASET_MOUNT_BLOCK_FILE_CACHE_ENABLED: "false"
+  DATASET_MOUNT_MEMORY_CACHE_SIZE: "0"
+  DATASET_MOUNT_READ_BUFFER_BLOCK_COUNT: "80"
+  DATASET_MOUNT_CACHE_SIZE: "-45 GB"
+
+inputs:
+  project:
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/model-merging/
+    mode: ro_mount
+
+# A scratch folder; disk_cache_test.sh deletes its test files at the end.
+outputs:
+  rwtest:
+    type: uri_folder
+    mode: rw_mount
+    path: azureml://datastores/workspaceblobstore/paths/model-merging/scratch/disk-probe/

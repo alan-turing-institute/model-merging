@@ -1,0 +1,12 @@
+# xsum_dp_experts_v2 batch 2: 10 evals, ~90 min on one A100
+# <name> <task> <model, relative to evaluate/> [inspect eval args...]
+eval_xsum_gold_long_s1_1_of_2 xsum ../models/xsum/seed_1/split_2/gemma3_4b_xsum_gold_1_of_2_long -T prompt_variant=long
+eval_xsum_gold_long_s1_3_of_8 xsum ../models/xsum/seed_1/split_8/gemma3_4b_xsum_gold_3_of_8_long -T prompt_variant=long
+eval_xsum_gold_long_s2_2_of_2 xsum ../models/xsum/seed_2/split_2/gemma3_4b_xsum_gold_2_of_2_long -T prompt_variant=long
+eval_xsum_gold_long_s2_4_of_8 xsum ../models/xsum/seed_2/split_8/gemma3_4b_xsum_gold_4_of_8_long -T prompt_variant=long
+eval_xsum_gold_long_s3_1_of_4 xsum ../models/xsum/seed_3/split_4/gemma3_4b_xsum_gold_1_of_4_long -T prompt_variant=long
+eval_xsum_gold_long_s3_5_of_8 xsum ../models/xsum/seed_3/split_8/gemma3_4b_xsum_gold_5_of_8_long -T prompt_variant=long
+eval_xsum_gold_long_s4_2_of_4 xsum ../models/xsum/seed_4/split_4/gemma3_4b_xsum_gold_2_of_4_long -T prompt_variant=long
+eval_xsum_gold_long_s4_6_of_8 xsum ../models/xsum/seed_4/split_8/gemma3_4b_xsum_gold_6_of_8_long -T prompt_variant=long
+eval_xsum_gold_long_s5_3_of_4 xsum ../models/xsum/seed_5/split_4/gemma3_4b_xsum_gold_3_of_4_long -T prompt_variant=long
+eval_xsum_gold_long_s5_7_of_8 xsum ../models/xsum/seed_5/split_8/gemma3_4b_xsum_gold_7_of_8_long -T prompt_variant=long

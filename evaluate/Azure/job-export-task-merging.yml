@@ -1,0 +1,229 @@
+$schema: https://azuremlschemas.azureedge.net/latest/commandJob.schema.json
+type: command
+display_name: export-task-merging
+experiment_name: export-results
+description: >-
+  export_results.py over Isambard's eval logs and the Azure eval jobs of
+  13 Nov 2026 (seed3_v2, xsum_cross_v2, xsum_dp_experts_v2) and the task-merge
+  jobs of 17 Nov 2026 (task_merges/jobs.tsv: the original job of each seed/job,
+  whose logs folder the RESUME and retry jobs wrote into), on CPU
+  (export_job.sh). Outputs only the files it changed in results/.
+
+# The repo root (see .amlignore there): needs evaluate/.
+code: ../..
+command: >-
+  bash evaluate/Azure/export_job.sh ${{inputs.project}} ${{outputs.export}}
+  "${{inputs.folders}}" ${{inputs.l01}} ${{inputs.l02}} ${{inputs.l03}} ${{inputs.l04}} ${{inputs.l05}} ${{inputs.l06}} ${{inputs.l07}} ${{inputs.l08}} ${{inputs.l09}} ${{inputs.l10}} ${{inputs.l11}} ${{inputs.l12}} ${{inputs.l13}} ${{inputs.l14}} ${{inputs.l15}} ${{inputs.l16}} ${{inputs.l17}} ${{inputs.l18}} ${{inputs.l19}} ${{inputs.l20}} ${{inputs.l21}} ${{inputs.l22}} ${{inputs.l23}} ${{inputs.l24}} ${{inputs.l25}} ${{inputs.l26}} ${{inputs.l27}} ${{inputs.l28}} ${{inputs.l29}} ${{inputs.l30}} ${{inputs.l31}} ${{inputs.l32}} ${{inputs.l33}} ${{inputs.l34}} ${{inputs.l35}} ${{inputs.l36}} ${{inputs.l37}} ${{inputs.l38}} ${{inputs.l39}} ${{inputs.l40}} ${{inputs.l41}} ${{inputs.l42}} ${{inputs.l43}} ${{inputs.l44}} ${{inputs.l45}} ${{inputs.l46}} ${{inputs.l47}} ${{inputs.l48}}
+
+environment: azureml:model-merging-uv:1
+compute: azureml:cpu-cluster
+resources:
+  instance_count: 1
+limits:
+  timeout: 7200
+
+inputs:
+  # The project tree from Isambard: models/ (provenance.json), evaluate/logs/, results/.
+  project:
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/model-merging/
+    mode: ro_mount
+  folders: "task_merging"
+  # The logs outputs of the Azure eval and task-merge jobs (48).
+  l01:  # seed3_v2 batch_01
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/azureml/lemon_plum_s9qhz8v6q5/logs/
+    mode: ro_mount
+  l02:  # seed3_v2 batch_02
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/azureml/mighty_squash_mwzj0vts86/logs/
+    mode: ro_mount
+  l03:  # seed3_v2 batch_03
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/azureml/clever_school_fkn6hmty4q/logs/
+    mode: ro_mount
+  l04:  # seed3_v2 batch_04
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/azureml/lucid_arch_b2lbwr8j8k/logs/
+    mode: ro_mount
+  l05:  # seed3_v2 batch_05
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/azureml/loving_crayon_y46fk3cjbx/logs/
+    mode: ro_mount
+  l06:  # seed3_v2 batch_06
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/azureml/sharp_head_6d7rv50n2m/logs/
+    mode: ro_mount
+  l07:  # seed3_v2 batch_07
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/azureml/boring_ocean_360vvvtycj/logs/
+    mode: ro_mount
+  l08:  # seed3_v2 batch_08
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/azureml/willing_river_3006zm07p3/logs/
+    mode: ro_mount
+  l09:  # xsum_cross_v2 batch_01
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/azureml/olden_watch_y7xjz5pb6q/logs/
+    mode: ro_mount
+  l10:  # xsum_cross_v2 batch_02
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/azureml/ivory_jicama_bw3kx5mc0k/logs/
+    mode: ro_mount
+  l11:  # xsum_cross_v2 batch_03
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/azureml/bubbly_pen_q9ycp2szd8/logs/
+    mode: ro_mount
+  l12:  # xsum_cross_v2 batch_04
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/azureml/brave_cumin_q6dlk486dx/logs/
+    mode: ro_mount
+  l13:  # xsum_cross_v2 batch_05
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/azureml/crimson_office_kdtkhgdbg4/logs/
+    mode: ro_mount
+  l14:  # xsum_cross_v2 batch_06
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/azureml/great_yuca_v1443g3zsd/logs/
+    mode: ro_mount
+  l15:  # xsum_cross_v2 batch_07
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/azureml/eager_cord_0sc6kwwbbv/logs/
+    mode: ro_mount
+  l16:  # xsum_cross_v2 batch_08
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/azureml/mango_pumpkin_mj5bgc31g7/logs/
+    mode: ro_mount
+  l17:  # xsum_dp_experts_v2 batch_01
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/azureml/blue_leather_x6n330zpjq/logs/
+    mode: ro_mount
+  l18:  # xsum_dp_experts_v2 batch_02
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/azureml/bold_brain_634wyhdgtb/logs/
+    mode: ro_mount
+  l19:  # xsum_dp_experts_v2 batch_03
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/azureml/tidy_bean_k2wn1127tm/logs/
+    mode: ro_mount
+  l20:  # xsum_dp_experts_v2 batch_04
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/azureml/great_ocean_t4hgqvj38z/logs/
+    mode: ro_mount
+  l21:  # xsum_dp_experts_v2 batch_05
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/azureml/serene_board_s036p1rx7r/logs/
+    mode: ro_mount
+  l22:  # xsum_dp_experts_v2 batch_06
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/azureml/amusing_bee_d81vkk744n/logs/
+    mode: ro_mount
+  l23:  # xsum_dp_experts_v2 batch_07
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/azureml/cyan_rain_b5mngggrsz/logs/
+    mode: ro_mount
+  l24:  # xsum_dp_experts_v2 batch_08
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/azureml/good_pasta_knn2jdlbd6/logs/
+    mode: ro_mount
+  l25:  # task merge 17 Nov, dense
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/azureml/gray_peach_nyrlcm16ww/logs/
+    mode: ro_mount
+  l26:  # task merge 17 Nov, dense
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/azureml/khaki_carnival_0jxhzg33n2/logs/
+    mode: ro_mount
+  l27:  # task merge 17 Nov, dense
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/azureml/bold_horse_90qvt71hxh/logs/
+    mode: ro_mount
+  l28:  # task merge 17 Nov, dense
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/azureml/mighty_vulture_gh9s0xyssr/logs/
+    mode: ro_mount
+  l29:  # task merge 17 Nov, dense
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/azureml/cyan_jackal_05h0z278r7/logs/
+    mode: ro_mount
+  l30:  # task merge 17 Nov, dense
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/azureml/lemon_goat_6463h4hgz9/logs/
+    mode: ro_mount
+  l31:  # task merge 17 Nov, MoE original
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/azureml/green_dress_fp9c3dxrr7/logs/
+    mode: ro_mount
+  l32:  # task merge 17 Nov, MoE original
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/azureml/serene_oxygen_zg1pcjsvf6/logs/
+    mode: ro_mount
+  l33:  # task merge 17 Nov, MoE original
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/azureml/upbeat_mangos_hj3pl149sl/logs/
+    mode: ro_mount
+  l34:  # task merge 17 Nov, MoE original
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/azureml/silly_gold_f071r7fh2k/logs/
+    mode: ro_mount
+  l35:  # task merge 17 Nov, MoE original
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/azureml/sincere_school_2v451f4scr/logs/
+    mode: ro_mount
+  l36:  # task merge 17 Nov, MoE original
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/azureml/blue_nerve_cjd6yb2sw7/logs/
+    mode: ro_mount
+  l37:  # task merge 17 Nov, MoE original
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/azureml/nice_nail_6qbttqsw85/logs/
+    mode: ro_mount
+  l38:  # task merge 17 Nov, MoE original
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/azureml/affable_loquat_qzxmj3xqp3/logs/
+    mode: ro_mount
+  l39:  # task merge 17 Nov, MoE original
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/azureml/joyful_eye_tqyt5rgw85/logs/
+    mode: ro_mount
+  l40:  # task merge 17 Nov, MoE original
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/azureml/shy_fork_05xd62fjmz/logs/
+    mode: ro_mount
+  l41:  # task merge 17 Nov, MoE original
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/azureml/placid_stamp_5342gnbdd0/logs/
+    mode: ro_mount
+  l42:  # task merge 17 Nov, MoE original
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/azureml/olden_melon_msfs8q9kqb/logs/
+    mode: ro_mount
+  l43:  # task merge 17 Nov, MoE original
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/azureml/neat_room_jgvlwj3bgd/logs/
+    mode: ro_mount
+  l44:  # task merge 17 Nov, MoE original
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/azureml/coral_vase_8yyfzn772z/logs/
+    mode: ro_mount
+  l45:  # task merge 17 Nov, MoE original
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/azureml/witty_cart_v6443f2q8n/logs/
+    mode: ro_mount
+  l46:  # task merge 17 Nov, MoE original
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/azureml/clever_board_h580xn7pj8/logs/
+    mode: ro_mount
+  l47:  # task merge 17 Nov, MoE original
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/azureml/blue_hand_d8w25b4pz5/logs/
+    mode: ro_mount
+  l48:  # task merge 17 Nov, MoE original
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/azureml/honest_sheep_q5j1hs5ch6/logs/
+    mode: ro_mount
+
+outputs:
+  export:
+    type: uri_folder
+    mode: upload

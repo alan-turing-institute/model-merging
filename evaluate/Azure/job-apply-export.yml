@@ -1,0 +1,39 @@
+$schema: https://azuremlschemas.azureedge.net/latest/commandJob.schema.json
+type: command
+display_name: apply-export
+experiment_name: export-results
+description: >-
+  Applies an export job's output to the project's results/ in blob storage
+  (apply_export_job.sh), on CPU. Set inputs.export.path to the export job's
+  output (azureml://datastores/workspaceblobstore/paths/azureml/<export job>/export/)
+  and inputs.supersede.path to a list of results/ paths to copy to superseded/ first.
+
+# The repo root (see .amlignore there): needs evaluate/Azure/.
+code: ../..
+command: >-
+  bash evaluate/Azure/apply_export_job.sh ${{inputs.export}} ${{outputs.results}}
+  ${{inputs.supersede}}
+
+environment: azureml:model-merging-uv:1
+compute: azureml:cpu-cluster
+resources:
+  instance_count: 1
+limits:
+  timeout: 3600
+
+inputs:
+  export:
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/azureml/plum_milk_pdhy7fnc44/export/
+    mode: ro_mount
+  supersede:
+    type: uri_file
+    path: apply_export/supersede_2026-11-18.txt
+    mode: download
+
+# The project's results/, written in place.
+outputs:
+  results:
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/model-merging/results/
+    mode: rw_mount

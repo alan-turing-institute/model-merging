@@ -1,0 +1,49 @@
+$schema: https://azuremlschemas.azureedge.net/latest/commandJob.schema.json
+type: command
+display_name: eval-batch
+experiment_name: task-merging-evals
+description: >-
+  A batch of evals run one after another on one A100 node, the Azure
+  counterpart of evaluate.sbatch. The batch is a list file (see eval_job.sh
+  for the format); make_eval_batches.py writes them and submits this job with
+  --set inputs.evals.path=<file>. Each eval's Inspect log goes to
+  logs/<name>/ in the job's outputs, with logs/summary.tsv.
+
+# The repo root (see .amlignore there): the task files need ../train and
+# ../provenance.py as well as evaluate/.
+code: ../..
+command: >-
+  bash evaluate/Azure/eval_job.sh ${{inputs.project}} ${{inputs.datasets}}
+  ${{outputs.logs}} ${{inputs.evals}}
+
+environment: azureml:model-merging-uv:1
+compute: azureml:a100-cluster
+resources:
+  instance_count: 1
+limits:
+  timeout: 21600
+
+environment_variables:
+  PYTORCH_CUDA_ALLOC_CONF: expandable_segments:True
+
+inputs:
+  # The project tree from Isambard: models/, evaluate/logs/, results/.
+  project:
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/model-merging/
+    mode: ro_mount
+  datasets:
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/model-merging/datasets/
+    mode: ro_mount
+  # The list of evals to run (a local file, uploaded with the job).
+  evals:
+    type: uri_file
+    path: evals/test_wine_mistral_dare_ties_s3.txt
+    mode: download
+
+# A new folder per job (no path given), so the upload never meets an existing one.
+outputs:
+  logs:
+    type: uri_folder
+    mode: upload

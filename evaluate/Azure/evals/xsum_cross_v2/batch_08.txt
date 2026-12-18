@@ -1,0 +1,5 @@
+# xsum_cross_v2 batch 8: 3 evals, ~13 min on one A100
+# <name> <task> <model, relative to evaluate/> [inspect eval args...]
+eval_x_xsum_on_crime_mistral_s3 crime ../models/xsum/seed_3/mistral_7b_xsum_gold_long_mlp
+eval_x_xsum_on_wine_mistral_s3 wine ../models/xsum/seed_3/mistral_7b_xsum_gold_long_mlp
+eval_x_xsum_on_clinc150_mistral_s3 clinc150 ../models/xsum/seed_3/mistral_7b_xsum_gold_long_mlp -T prompt_variant=labels

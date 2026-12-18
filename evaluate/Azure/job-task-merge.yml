@@ -1,0 +1,72 @@
+$schema: https://azuremlschemas.azureedge.net/latest/commandJob.schema.json
+type: command
+display_name: tm-dense-gemma-s4
+experiment_name: task-merging-seeds-4-5
+description: >-
+  Task merging on one A100 node (task_merge_job.sh): either the 7 dense task
+  merges of one model and seed, or one task MoE, each followed by its evals on
+  crime, wine, CLINC150 and XSum. Submit with submit_task_merges.sh, which sets
+  the inputs, the output path, HF_TOKEN and GIT_COMMIT; the defaults here are
+  the dense Gemma merges of seed 4.
+
+# The repo root (see .amlignore there): needs merge/, evaluate/, provenance.py, fix_eos.py.
+code: ../..
+command: >-
+  bash evaluate/Azure/task_merge_job.sh ${{inputs.project}} ${{inputs.datasets}}
+  ${{inputs.kind}} ${{inputs.model}} ${{inputs.seed}} ${{inputs.gate}}
+  ${{outputs.logs}} ${{outputs.models}}
+
+environment: azureml:model-merging-uv:1
+# Low priority (Spot since Mar 2026): ~1/5 the price, but a node can be
+# pre-empted. The job is restartable (see its script), whether Azure reruns it
+# or it is resubmitted with RESUME=<job> (submit script). The submit scripts
+# can override this with COMPUTE=a100-cluster (dedicated).
+compute: azureml:a100-lowpri
+resources:
+  instance_count: 1
+# 12 h: a safety limit only (a job ends when its work does). The 7 dense merges
+# and 28 evals of a 7-8B model should take ~3 h; an MoE's 4 evals of a ~24B
+# model are slower (Isambard allowed 3 h each).
+limits:
+  timeout: 43200
+
+environment_variables:
+  PYTORCH_CUDA_ALLOC_CONF: expandable_segments:True
+  # As job-merge.yml: Azure ML's mounts cache on the node's 64 GB job disk, so
+  # the inputs (read once, while copied to the NVMe disk) stream with no disk
+  # cache, and the output cache must leave 20 GB of that disk free. Source:
+  # https://learn.microsoft.com/en-us/azure/machine-learning/how-to-read-write-data-v2
+  # ("Available mount settings"); tested by job-disk-cache-test.yml.
+  DATASET_MOUNT_BLOCK_BASED_CACHE_ENABLED: "true"
+  DATASET_MOUNT_BLOCK_FILE_CACHE_ENABLED: "false"
+  DATASET_MOUNT_MEMORY_CACHE_SIZE: "0"
+  DATASET_MOUNT_READ_BUFFER_BLOCK_COUNT: "80"
+  DATASET_MOUNT_CACHE_SIZE: "-20 GB"
+
+inputs:
+  project:
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/model-merging/
+    mode: ro_mount
+  datasets:
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/model-merging/datasets/
+    mode: ro_mount
+  kind: dense        # dense | moe
+  model: gemma       # gemma | mistral | llama (MoE: mistral | llama)
+  seed: 4
+  gate: none         # MoE: hidden | random | prompt_mean | prompts; dense: none
+
+outputs:
+  # Eval logs and summaries: a new folder per job (or the folder of the job a
+  # resubmission resumes). Read-write mount, so the evals finished before a
+  # pre-emption are kept and not rerun; each log is copied in once finished.
+  logs:
+    type: uri_folder
+    mode: rw_mount
+  # The seed's task_merge folder in blob storage, beside Isambard's layout:
+  # each finished model is copied in as <name>/, stages as intermediate/<stage>/.
+  models:
+    type: uri_folder
+    mode: rw_mount
+    path: azureml://datastores/workspaceblobstore/paths/model-merging/models/task_merge/seed_4/

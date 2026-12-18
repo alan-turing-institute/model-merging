@@ -1,0 +1,16 @@
+# Kept out of the code snapshot uploaded with Azure ML jobs whose code is the
+# repo root (evaluate/Azure/job-eval.yml). Models and datasets are mounted from
+# blob storage instead; each job builds its own venv with uv sync.
+.git/
+**/.venv/
+**/__pycache__/
+*.egg-info/
+.DS_Store
+.uv-cache/
+models/
+datasets/
+results/
+evaluate/logs/
+evaluate/slurm/
+evaluate/.azureml_models/
+merge-job-qwen3-4b-taskarith/results-broader/

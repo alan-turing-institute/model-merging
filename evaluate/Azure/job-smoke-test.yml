@@ -1,0 +1,24 @@
+$schema: https://azuremlschemas.azureedge.net/latest/commandJob.schema.json
+type: command
+display_name: smoke-test-a100
+experiment_name: azure-cluster-checks
+description: >-
+  Checks the a100-cluster end to end before the real evals: driver and CUDA as
+  torch sees them, uv sync from evaluate/uv.lock, and a three-sample Inspect
+  eval of Qwen2.5-0.5B-Instruct. No datasets or merged models needed.
+
+# evaluate/, minus what .amlignore excludes; the command runs from there.
+code: ..
+command: bash Azure/smoke_test.sh ${{outputs.logs}}
+
+environment: azureml:model-merging-uv:1
+compute: azureml:a100-cluster
+resources:
+  instance_count: 1
+limits:
+  timeout: 3600
+
+outputs:
+  logs:
+    type: uri_folder
+    mode: upload

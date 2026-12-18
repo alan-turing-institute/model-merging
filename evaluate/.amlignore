@@ -1,0 +1,9 @@
+# Kept out of the code snapshot uploaded with every Azure ML job (code: .. in
+# Azure/job-*.yml). The job builds its own venv with uv sync.
+.venv/
+comet/.venv/
+__pycache__/
+*.egg-info/
+logs/
+slurm/
+.azureml_models/

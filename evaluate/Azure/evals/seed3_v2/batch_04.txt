@@ -1,0 +1,6 @@
+# seed3_v2 batch 4: 4 evals, ~22 min on one A100
+# <name> <task> <model, relative to evaluate/> [inspect eval args...]
+eval_tm_crime_llama_model_stock_s3 crime ../models/task_merge/seed_3/llama3_8b_task_merge_4_model_stock
+eval_tm_wine_llama_model_stock_s3 wine ../models/task_merge/seed_3/llama3_8b_task_merge_4_model_stock
+eval_tm_clinc150_llama_model_stock_s3 clinc150 ../models/task_merge/seed_3/llama3_8b_task_merge_4_model_stock -T prompt_variant=labels
+eval_tm_xsum_llama_model_stock_s3 xsum ../models/task_merge/seed_3/llama3_8b_task_merge_4_model_stock -T prompt_variant=long

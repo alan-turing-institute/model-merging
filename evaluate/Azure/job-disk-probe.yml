@@ -1,0 +1,31 @@
+$schema: https://azuremlschemas.azureedge.net/latest/commandJob.schema.json
+type: command
+display_name: disk-probe-a100
+experiment_name: infra-probes
+description: >-
+  Maps the local disks of an a100-cluster node and measures how much of its
+  64 GB job disk the ro_mount and rw_mount data mounts use (disk_probe.sh).
+
+code: ../..
+command: >-
+  bash evaluate/Azure/disk_probe.sh ${{inputs.project}} ${{outputs.rwtest}}
+
+environment: azureml:model-merging-uv:1
+compute: azureml:a100-cluster
+resources:
+  instance_count: 1
+limits:
+  timeout: 3600
+
+inputs:
+  project:
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/model-merging/
+    mode: ro_mount
+
+# A scratch folder; disk_probe.sh deletes its test files at the end.
+outputs:
+  rwtest:
+    type: uri_folder
+    mode: rw_mount
+    path: azureml://datastores/workspaceblobstore/paths/model-merging/scratch/disk-probe/

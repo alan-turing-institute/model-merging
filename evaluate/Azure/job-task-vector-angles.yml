@@ -1,0 +1,50 @@
+$schema: https://azuremlschemas.azureedge.net/latest/commandJob.schema.json
+type: command
+display_name: task-vector-angles
+experiment_name: task-vector-angles
+description: >-
+  Angles between the task vectors of the experts a merge combines, and how
+  much of each the dense merge methods keep (merge/task_vector_angles.py, run
+  by task_vector_angles_job.sh): kind=task, what=<gemma|mistral|llama> (the
+  four task experts), or kind=data, what=<crime|xsum> (the data-parallel
+  experts of splits 2, 4, 8, Gemma); seeds comma-separated. Submit with --set
+  inputs.kind=... inputs.what=... inputs.seeds=... environment_variables.HF_TOKEN=...
+
+# The repo root (see .amlignore there): needs merge/ and evaluate/.
+code: ../..
+command: >-
+  bash evaluate/Azure/task_vector_angles_job.sh ${{inputs.project}}
+  ${{outputs.angles}} ${{inputs.kind}} ${{inputs.what}} ${{inputs.seeds}}
+
+environment: azureml:model-merging-uv:1
+compute: azureml:a100-lowpri
+resources:
+  instance_count: 1
+limits:
+  timeout: 14400
+
+environment_variables:
+  # As job-task-merge.yml: Azure ML's mounts cache on the node's 64 GB job
+  # disk, and an XSum data-parallel seed reads ~130 GB of full models, so the
+  # inputs stream with no disk cache.
+  DATASET_MOUNT_BLOCK_BASED_CACHE_ENABLED: "true"
+  DATASET_MOUNT_BLOCK_FILE_CACHE_ENABLED: "false"
+  DATASET_MOUNT_MEMORY_CACHE_SIZE: "0"
+  DATASET_MOUNT_READ_BUFFER_BLOCK_COUNT: "80"
+  DATASET_MOUNT_CACHE_SIZE: "-20 GB"
+
+inputs:
+  # The project tree: models/ holds the experts.
+  project:
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/model-merging/
+    mode: ro_mount
+  kind: task       # task | data
+  what: gemma      # task: gemma | mistral | llama; data: crime | xsum
+  seeds: 1,2,3,4,5
+
+# A new folder per job, so the upload never meets an existing one.
+outputs:
+  angles:
+    type: uri_folder
+    mode: upload

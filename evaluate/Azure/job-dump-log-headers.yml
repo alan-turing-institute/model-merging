@@ -1,0 +1,28 @@
+$schema: https://azuremlschemas.azureedge.net/latest/commandJob.schema.json
+type: command
+display_name: dump-isambard-log-headers
+experiment_name: azure-checks
+description: >-
+  Reads the headers of the Isambard eval logs from 5-6 Nov (in
+  model-merging/evaluate/logs/) into outputs/headers.jsonl: model and task
+  args, metadata, package versions, status. For checking that the Azure eval
+  job matches what Isambard ran, and what eval-retry would reuse.
+
+code: ../..
+command: >-
+  mkdir -p outputs && export UV_PROJECT_ENVIRONMENT=/tmp/eval-venv UV_CACHE_DIR=/tmp/uv-cache &&
+  cd evaluate && uv sync --frozen --quiet &&
+  uv run --frozen python Azure/dump_log_headers.py ${{inputs.logs}} $OLDPWD/outputs/headers.jsonl '2026-11-0[56]*.eval'
+
+environment: azureml:model-merging-uv:1
+compute: azureml:cpu-cluster
+resources:
+  instance_count: 1
+limits:
+  timeout: 3600
+
+inputs:
+  logs:
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/model-merging/evaluate/logs/
+    mode: ro_mount

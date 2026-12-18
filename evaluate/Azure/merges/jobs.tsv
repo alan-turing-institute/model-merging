@@ -1,0 +1,17 @@
+seed	split	job
+1	2	red_nutmeg_x8vc38qb74
+1	4	olden_milk_74zs9f5xgy
+1	8	sleepy_river_vcflqxcvm0
+2	2	cyan_lunch_yr2tkw7nc8
+2	4	plum_net_7bw40c0x09
+2	8	olive_cartoon_wmlxhjl2w2
+3	2	happy_orange_sqc48fs49b
+3	4	modest_squash_b2982x303j
+3	8	keen_shampoo_fdl50c246j
+4	2	yellow_crowd_kvccxq1nlx
+4	4	lucid_neck_590h6ly4l8
+4	8	strong_bone_wghv20pxt8
+5	2	sweet_feijoa_6l3s1n3bhf
+5	4	great_answer_cmh6633gfz
+5	8	FAILED	cancelled eager_king_8q6rzpy4f5 (pre-empted, no low-priority capacity; resumed on a100-cluster)
+5	8	quirky_library_rknjkf9vc1

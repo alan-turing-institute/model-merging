@@ -1,0 +1,243 @@
+#!/bin/bash
+# XSum data-parallel merges for one seed and split on one A100 node, each
+# followed by its eval: the Azure counterpart of the merge and eval steps of
+# self-distill/submit_xsum_seed.sh (gold targets, long prompt). Run by
+# job-merge.yml; submit with submit_xsum_merges.sh.
+#
+# Usage, from the repo root:
+#   bash evaluate/Azure/merge_job.sh <project root> <datasets> <seed> <N> <log dir> \
+#       <intermediate out> <method>=<out dir>...
+# Each <method>=<out dir> is one of linear ties dare_ties task_arithmetic
+# model_stock slerp arcee_fusion, with the job output its merged model is
+# written to: a read-write mount of models/xsum/seed_<S>/split_<N>/gemma3_4b_xsum_gold_long_merge_<N>_<method>/
+# in blob storage. <intermediate out> holds mergekit-multi's intermediate
+# models (slerp, arcee_fusion), mounted from .../split_<N>/intermediate/.
+#
+# As merge.sbatch on main, for each method, from merge/ in merge/'s
+# environment: mergekit-yaml (or mergekit-multi for configs with named stages)
+# with --cuda --lazy-unpickle --allow-crimes --random-seed <seed>, provenance
+# for each new intermediate stage, fix_eos.py, then provenance.py model. The
+# config is merge/xsum/seed_<S>/xsum_gold_long_merge_<N>_<method>_config.yaml
+# (from Isambard). Then each merged model is evaluated as submit_xsum_seed.sh
+# does (evaluate.sbatch xsum <model> -T prompt_variant=long, eval name
+# eval_xsum_gold_long_s<S>_merge_<N>_<method>) by eval_job.sh, in this job.
+#
+# Paths match Isambard's (setup_tree.sh): the merged models are written, and
+# their provenance.json and eval logs recorded, at
+# /home/u6ui/jmcinroy.u6ui/model-merging/models/xsum/seed_<S>/split_<N>/<name>.
+#
+# Disk use (the jobs of 13 Nov 2026 filled the node's 64 GB job disk, and Azure
+# ML's mounts cache on that disk: see setup_nvme.sh): everything large lives on
+# the node's NVMe disk ($SCRATCH). The experts' top-level files (not their
+# checkpoints) are copied there, and the merges written there, behind links at
+# the paths above, so recorded paths are unchanged. A merge is copied to its
+# blob storage output only once it has succeeded, so a failed merge leaves
+# nothing in blob storage. The intermediate stages of slerp and arcee_fusion
+# are copied once complete (those with a provenance.json).
+# On Azure there is no Slurm job, so provenance.json has slurm_job_id null
+# (export_results.py then goes by date) and git_commit null (no .git in the
+# job's code); azure_job.json beside it records the Azure job and the commit
+# the code was submitted from (GIT_COMMIT, set by submit_xsum_merges.sh).
+#
+# Restartable (for low-priority/Spot nodes, which can be pre-empted): a merged
+# model or stage in blob storage that this job made (its azure_job.json names
+# this job, or RESUME_FROM, the job a resubmission finishes) is kept if
+# complete (has provenance.json: publish.sh copies it last) and remade if not;
+# finished evals are not rerun (eval_job.sh, with the log dir a read-write
+# mount). Anything else already there is never overwritten: the job stops.
+#
+# Needs HF_TOKEN in the environment: ties, dare_ties, task_arithmetic and
+# model_stock use google/gemma-3-4b-it (gated) as their base model.
+set -euo pipefail
+USAGE="usage: bash evaluate/Azure/merge_job.sh <project> <datasets> <seed> <N> <log dir> <intermediate out> <method>=<out>..."
+PROJECT=${1:?$USAGE}; DATASETS=${2:?$USAGE}; SEED=${3:?$USAGE}; N=${4:?$USAGE}
+LOG_DIR=$(realpath -m "${5:?$USAGE}"); INTERMEDIATE_OUT=$(realpath -m "${6:?$USAGE}")
+shift 6
+CODE=$PWD
+declare -A OUT
+METHODS=()
+for spec in "$@"; do
+  m=${spec%%=*}; OUT[$m]=$(realpath -m "${spec#*=}"); METHODS+=("$m")
+  mkdir -p "${OUT[$m]}"
+done
+(( ${#METHODS[@]} )) || { echo "$USAGE" >&2; exit 1; }
+mkdir -p "$LOG_DIR" "$INTERMEDIATE_OUT"
+NAME=gemma3_4b_xsum_gold
+SPLIT_REL=xsum/seed_$SEED/split_$N
+
+[[ -n ${HF_TOKEN:-} ]] || echo "WARNING: no HF_TOKEN; merges with base google/gemma-3-4b-it will fail" >&2
+
+source "$CODE/evaluate/Azure/setup_tree.sh" "$PROJECT" "$DATASETS"
+source "$CODE/evaluate/Azure/setup_nvme.sh"   # sets SCRATCH
+source "$CODE/evaluate/Azure/publish.sh"      # publish <local dir> <blob output dir>; blob_state
+RUN_ID=${AZUREML_RUN_ID:-unknown}
+OUR_RUNS="$RUN_ID ${RESUME_FROM:-}"
+[[ -n ${RESUME_FROM:-} ]] && echo "Resuming job $RESUME_FROM: keeping what it finished"
+export HF_HOME=$SCRATCH/hf
+LOCAL=$SCRATCH/models   # local copies of the experts, and the merges as they are made
+mkdir -p "$LOCAL"
+
+echo "=== Making models/$SPLIT_REL writable on the node ==="
+# models/ is a link to the read-only mount. Replace it with real directories
+# down to split_<N>/, linking everything else back to the mount, so the merged
+# models (links to local directories on $SCRATCH) can sit beside the experts at
+# the paths the configs and Isambard use. The experts themselves are linked to
+# local copies of their top-level files: reading them through the mount would
+# cache them on the 64 GB job disk, and merging needs neither their
+# checkpoint-* nor their prepared/ folders.
+MOUNT_MODELS=$PROJECT/models
+rm "$REPO/models"
+overlay() {  # overlay <dir under models/> <path under it to make real>
+  local rel=$1 rest=$2 head=${2%%/*} child
+  mkdir -p "$REPO/models/$rel"
+  for child in "$MOUNT_MODELS/$rel"/*; do
+    [[ -e $child ]] || continue
+    [[ $(basename "$child") == "$head" ]] && continue
+    ln -s "$child" "$REPO/models/$rel/$(basename "$child")"
+  done
+  [[ $rest == */* ]] && overlay "$rel/$head" "${rest#*/}" && return
+  # The last level: the experts as local copies, anything else linked.
+  mkdir -p "$REPO/models/$rel/$head"
+  for child in "$MOUNT_MODELS/$rel/$head"/*; do
+    [[ -e $child ]] || continue
+    local name; name=$(basename "$child")
+    if [[ -d $child && $name == ${NAME}_*_of_${N}_long ]]; then
+      mkdir -p "$LOCAL/$name"
+      find "$child" -maxdepth 1 -type f -exec cp {} "$LOCAL/$name/" \;
+      ln -s "$LOCAL/$name" "$REPO/models/$rel/$head/$name"
+    else
+      ln -s "$child" "$REPO/models/$rel/$head/$name"
+    fi
+  done
+}
+START=$SECONDS
+overlay . "$SPLIT_REL"
+echo "experts copied to $LOCAL in $((SECONDS - START)) s: $(du -sh "$LOCAL" | cut -f1)"
+SPLIT_DIR=$REPO/models/$SPLIT_REL
+declare -A DONE
+for m in "${METHODS[@]}"; do
+  target=$SPLIT_DIR/${NAME}_long_merge_${N}_$m
+  state=$(blob_state "${OUT[$m]}")
+  case $state in
+    empty|partial|done) ;;
+    *) echo "$target already exists in blob storage, not made by this job: not overwriting" >&2; exit 1 ;;
+  esac
+  rm -f "$target"   # a link to the mount, if an earlier attempt left anything
+  mkdir -p "$LOCAL/$(basename "$target")"
+  if [[ $state == partial ]]; then
+    echo "$m: removing an incomplete copy left by an earlier attempt"; find "${OUT[$m]}" -mindepth 1 -delete
+  elif [[ $state == done ]]; then
+    echo "$m: finished by an earlier attempt; copying it back for its eval"; DONE[$m]=1
+    find "${OUT[$m]}" -maxdepth 1 -type f -exec cp {} "$LOCAL/$(basename "$target")/" \;
+  fi
+  ln -s "$LOCAL/$(basename "$target")" "$target"
+done
+for stage in "$INTERMEDIATE_OUT"/*/; do
+  [[ -d $stage ]] || continue
+  case $(blob_state "${stage%/}") in
+    empty|done) ;;
+    partial) find "${stage%/}" -mindepth 1 -delete ;;
+    *) echo "$SPLIT_DIR/intermediate/$(basename "$stage") already exists, not made by this job" >&2; exit 1 ;;
+  esac
+done
+rm -f "$SPLIT_DIR/intermediate"   # a link to the mount, if an earlier attempt left anything
+mkdir -p "$LOCAL/intermediate"
+ln -s "$LOCAL/intermediate" "$SPLIT_DIR/intermediate"
+ls -la "$SPLIT_DIR"
+
+
+nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv,noheader
+# Two environments, as on Isambard: merge/'s for mergekit, evaluate/'s for Inspect.
+export UV_CACHE_DIR=$SCRATCH/uv-cache
+UV_PROJECT_ENVIRONMENT=$SCRATCH/merge-venv uv sync --project "$REPO/merge" --frozen --quiet
+merge_uv() { UV_PROJECT_ENVIRONMENT=$SCRATCH/merge-venv uv run --project "$REPO/merge" --frozen "$@"; }
+
+cd "$REPO/merge"
+RUN_ID=${AZUREML_RUN_ID:-unknown}
+EVAL_LIST=$LOG_DIR/evals.txt
+: > "$EVAL_LIST"
+SUMMARY=$LOG_DIR/merge_summary.tsv
+printf 'method\tmerge\tminutes\n' > "$SUMMARY"
+FAILED=0
+
+# merge_one <method>: merge.sbatch's steps for one config. Returns non-zero on failure.
+merge_one() {
+  local m=$1 config=xsum/seed_$SEED/xsum_gold_long_merge_${N}_${m}_config.yaml
+  local out=../models/$SPLIT_REL/${NAME}_long_merge_${N}_$m run_name stages stage
+  [[ -f $config ]] || { echo "$config not found (pull the Isambard configs)" >&2; return 1; }
+  run_name=$(basename "$config" .yaml)
+  stages=$(merge_uv python -c 'import sys, yaml
+for d in yaml.safe_load_all(open(sys.argv[1])):
+    if d and "name" in d: print(d["name"])' "$config")
+  if [[ -n $stages ]]; then
+    merge_uv mergekit-multi "$config" --out-path "$out" --intermediate-dir "$(dirname "$out")/intermediate" \
+      --cuda --lazy-unpickle --allow-crimes --random-seed "$SEED" || return 1
+    for stage in $stages; do
+      [[ -f $(dirname "$out")/intermediate/$stage/provenance.json ]] ||
+        merge_uv python ../provenance.py model "$(dirname "$out")/intermediate/$stage" --script merge.sbatch \
+          --random-seed "$SEED" || return 1
+    done
+  else
+    merge_uv mergekit-yaml "$config" "$out" --cuda --lazy-unpickle --allow-crimes --random-seed "$SEED" || return 1
+  fi
+  # mergekit writes no generation_config.json, and a config.json copied from a
+  # trained model has lost Gemma's <end_of_turn> stop token: see ../fix_eos.py.
+  merge_uv python ../fix_eos.py "$out" || return 1
+  merge_uv python ../provenance.py model "$out" --script merge.sbatch --random-seed "$SEED" || return 1
+  printf '{"azure_job": "%s", "git_commit_submitted": "%s", "config": "merge/%s", "random_seed": %s}\n' \
+    "$RUN_ID" "${GIT_COMMIT:-unknown}" "$config" "$SEED" > "$out/azure_job.json"
+}
+
+for m in "${METHODS[@]}"; do
+  echo
+  echo "=================== merge seed $SEED split $N $m ==================="
+  START=$SECONDS
+  out=$SPLIT_DIR/${NAME}_long_merge_${N}_$m
+  if [[ -n ${DONE[$m]:-} ]]; then
+    echo "OK   merge $m: finished by an earlier attempt"
+    printf '%s\tok (earlier attempt)\t-\n' "$m" >> "$SUMMARY"
+    echo "eval_xsum_gold_long_s${SEED}_merge_${N}_$m xsum ../models/$SPLIT_REL/${NAME}_long_merge_${N}_$m -T prompt_variant=long" >> "$EVAL_LIST"
+    continue
+  fi
+  # As merge.sbatch, the merge's log goes into its output dir.
+  if merge_one "$m" < /dev/null > >(tee "$out/xsum_gold_long_merge_${N}_${m}_config-$RUN_ID.out") 2>&1 \
+     && [[ -f $out/provenance.json ]] && sleep 2 && publish "$out" "${OUT[$m]}"; then   # sleep: let tee flush the log
+    echo "OK   merge $m in $(( (SECONDS - START) / 60 )) min"
+    printf '%s\tok\t%d\n' "$m" $(( (SECONDS - START) / 60 )) >> "$SUMMARY"
+    echo "eval_xsum_gold_long_s${SEED}_merge_${N}_$m xsum ../models/$SPLIT_REL/${NAME}_long_merge_${N}_$m -T prompt_variant=long" >> "$EVAL_LIST"
+  else
+    FAILED=$((FAILED + 1))
+    echo "FAIL merge $m (no eval)" >&2
+    printf '%s\tFAILED\t%d\n' "$m" $(( (SECONDS - START) / 60 )) >> "$SUMMARY"
+  fi
+done
+sleep 2  # let the tee'd merge logs flush
+
+# The intermediate stages (slerp, arcee_fusion) that completed, i.e. have a provenance.json.
+for stage in "$LOCAL/intermediate"/*/; do
+  [[ -f $stage/provenance.json ]] || continue
+  dst=$INTERMEDIATE_OUT/$(basename "$stage")
+  case $(blob_state "$dst") in
+    done) echo "intermediate/$(basename "$stage"): in blob storage from an earlier attempt"; continue ;;
+    partial) find "$dst" -mindepth 1 -delete ;;
+  esac
+  printf '{"azure_job": "%s", "git_commit_submitted": "%s", "random_seed": %s}\n' \
+    "$RUN_ID" "${GIT_COMMIT:-unknown}" "$SEED" > "${stage%/}/azure_job.json"
+  publish "${stage%/}" "$dst" || FAILED=$((FAILED + 1))
+done
+
+echo
+echo "=================== evals of the merged models ==================="
+cd "$CODE"
+EVAL_STATUS=0
+if [[ -s $EVAL_LIST ]]; then
+  SETUP_TREE_DONE=1 bash "$CODE/evaluate/Azure/eval_job.sh" "$PROJECT" "$DATASETS" "$LOG_DIR" "$EVAL_LIST" || EVAL_STATUS=$?
+fi
+
+echo
+echo "=== Merges ==="
+awk -F'\t' '{printf "%-18s %-7s %s\n", $1, $2, $3}' "$SUMMARY"
+if (( FAILED )) || (( EVAL_STATUS )); then
+  echo "$FAILED merge(s) failed; evals exit status $EVAL_STATUS" >&2; exit 1
+fi
+echo "MERGES_AND_EVALS_COMPLETE"

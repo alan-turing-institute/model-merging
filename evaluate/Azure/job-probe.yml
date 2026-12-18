@@ -1,0 +1,42 @@
+$schema: https://azuremlschemas.azureedge.net/latest/commandJob.schema.json
+type: command
+display_name: probe-batch
+experiment_name: task-merging-router-probes
+description: >-
+  Router probes (merge/moe_router_probe.py) for a batch of task MoEs, one
+  after another on one A100 80GB node: the Azure counterpart of
+  moe_router_probe.sbatch. The batch is a list file (see probe_job.sh);
+  routing.json files go to the job's routing output in the results/ layout.
+
+# The repo root (see .amlignore there): needs merge/ and evaluate/.
+code: ../..
+command: >-
+  bash evaluate/Azure/probe_job.sh ${{inputs.project}} ${{outputs.routing}}
+  ${{inputs.probes}}
+
+environment: azureml:model-merging-uv:1
+compute: azureml:a100-cluster
+resources:
+  instance_count: 1
+limits:
+  timeout: 21600
+
+environment_variables:
+  PYTORCH_CUDA_ALLOC_CONF: expandable_segments:True
+
+inputs:
+  # The project tree from Isambard: models/ (the MoEs) and results/ (their result JSONs).
+  project:
+    type: uri_folder
+    path: azureml://datastores/workspaceblobstore/paths/model-merging/
+    mode: ro_mount
+  probes:
+    type: uri_file
+    path: probes/test_mistral_s1_hidden.txt
+    mode: download
+
+# A new folder per job, so the upload never meets an existing one.
+outputs:
+  routing:
+    type: uri_folder
+    mode: upload
