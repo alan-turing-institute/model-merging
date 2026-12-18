@@ -1,0 +1,2878 @@
+# Sparse MoE of the four MLP-only llama task experts, seed 3: crime, wine,
+# CLINC150, XSum (see make_moe_configs.py, and moe/mistral_task_moe_4_seed_1_config.yaml
+# for what each setting does). Run with moe.sbatch (mergekit-moe).
+# gate_mode prompts (mariopi3's router 1): mergekit's hidden gate, each expert's positive
+# prompts 32 chat-formatted training examples of its task, 16 ending at the
+# answer position and 16 at a random token. Written once from the Azure datasets
+# (evaluate/Azure/job-moe-prompt-configs.yml) and committed; record_prompts_router.py
+# reads the next line into the MoE's router.json.
+# prompts_router: {"k": 16, "sampling_seed": 3, "datasets": "/mnt/azureml/cr/j/fd4cc2ab85434a8b9c395ea2265e4be2/cap/data-capability/wd/INPUT_datasets", "datasets_resolved": "/mnt/azureml/cr/j/fd4cc2ab85434a8b9c395ea2265e4be2/cap/data-capability/wd/INPUT_datasets", "train_splits": {"crime": "crime/crime_dataset", "wine": "wine/wine_dataset", "clinc150": "clinc150/clinc150_labels_dataset", "xsum": "xsum/xsum_prompts"}}
+base_model: meta-llama/Llama-3.1-8B-Instruct
+gate_mode: hidden
+experts_per_token: 1
+dtype: bfloat16
+experts:
+- source_model: ../models/crime/seed_3/llama3_8b_crime_mlp_full
+  positive_prompts:
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    Is the following Reddit post about crime? Answer with exactly one word, either ''crime'' or ''not_crime'', and nothing else.
+
+
+    If you could talk to anyone in the world and ask for help, who would you ask?<|eot_id|><|start_header_id|>assistant<|end_header_id|>
+
+
+    '
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    Is the following Reddit post about crime? Answer with exactly one word, either ''crime'' or ''not_crime'', and nothing else.
+
+
+    I have to ask because I have never seen it talked about on here before.<|eot_id|><|start_header_id|>assistant<|end_header_id|>
+
+
+    '
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    Is the following Reddit post about crime? Answer with exactly one word, either ''crime'' or ''not_crime'', and nothing else.
+
+
+    Babyfaced 12-year-old charged in Florida triple murder led cuffed to jail<|eot_id|><|start_header_id|>assistant<|end_header_id|>
+
+
+    '
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    Is the following Reddit post about crime? Answer with exactly one word, either ''crime'' or ''not_crime'', and nothing else.
+
+
+    When I see mugshots of villains in which they''re trying to pull an intimidating face, my reaction is invariably “but you''re in-custody, you silly twit!!”... with a notable exception: major British Police-Officer-murdering Dale Cregan, who does, in this, ImO, pull it off to considerable degree.<|eot_id|><|start_header_id|>assistant<|end_header_id|>
+
+
+    '
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    Is the following Reddit post about crime? Answer with exactly one word, either ''crime'' or ''not_crime'', and nothing else.
+
+
+    Oh God of course<|eot_id|><|start_header_id|>assistant<|end_header_id|>
+
+
+    '
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    Is the following Reddit post about crime? Answer with exactly one word, either ''crime'' or ''not_crime'', and nothing else.
+
+
+    How did it happen?<|eot_id|><|start_header_id|>assistant<|end_header_id|>
+
+
+    '
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    Is the following Reddit post about crime? Answer with exactly one word, either ''crime'' or ''not_crime'', and nothing else.
+
+
+    The Ground''s Trinity and Bar and Branches''s Breach and Private and Worse and Military<|eot_id|><|start_header_id|>assistant<|end_header_id|>
+
+
+    '
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    Is the following Reddit post about crime? Answer with exactly one word, either ''crime'' or ''not_crime'', and nothing else.
+
+
+    Florida sheriff''s deputies rescue baby sea turtle hatchlings from hotel<|eot_id|><|start_header_id|>assistant<|end_header_id|>
+
+
+    '
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    Is the following Reddit post about crime? Answer with exactly one word, either ''crime'' or ''not_crime'', and nothing else.
+
+
+    Stormy Daniels ordered to pay Trump team another $120,000 in legal fees | CNN Politics<|eot_id|><|start_header_id|>assistant<|end_header_id|>
+
+
+    '
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    Is the following Reddit post about crime? Answer with exactly one word, either ''crime'' or ''not_crime'', and nothing else.
+
+
+    My girlfriend was unemployed last Christmas and couldn’t afford a gift for me so she painted this.<|eot_id|><|start_header_id|>assistant<|end_header_id|>
+
+
+    '
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    Is the following Reddit post about crime? Answer with exactly one word, either ''crime'' or ''not_crime'', and nothing else.
+
+
+    Went to see the Red Hot Chili Peppers last night. Guess I’m going to the bad place.<|eot_id|><|start_header_id|>assistant<|end_header_id|>
+
+
+    '
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    Is the following Reddit post about crime? Answer with exactly one word, either ''crime'' or ''not_crime'', and nothing else.
+
+
+    good<|eot_id|><|start_header_id|>assistant<|end_header_id|>
+
+
+    '
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    Is the following Reddit post about crime? Answer with exactly one word, either ''crime'' or ''not_crime'', and nothing else.
+
+
+    All I want to do is make her smile.<|eot_id|><|start_header_id|>assistant<|end_header_id|>
+
+
+    '
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    Is the following Reddit post about crime? Answer with exactly one word, either ''crime'' or ''not_crime'', and nothing else.
+
+
+    This is the type of stupid trash gangstalkers do<|eot_id|><|start_header_id|>assistant<|end_header_id|>
+
+
+    '
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    Is the following Reddit post about crime? Answer with exactly one word, either ''crime'' or ''not_crime'', and nothing else.
+
+
+    New York carjacking suspects crash into bus full of children<|eot_id|><|start_header_id|>assistant<|end_header_id|>
+
+
+    '
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    Is the following Reddit post about crime? Answer with exactly one word, either ''crime'' or ''not_crime'', and nothing else.
+
+
+    Appropriate consequences for 16-year-old testing positive for marijuana?<|eot_id|><|start_header_id|>assistant<|end_header_id|>
+
+
+    '
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26'
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December '
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    '
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    Is the following Reddit post about crime? Answer with exactly one word, either ''crime'' or ''not_crime'', and nothing else.
+
+
+    4K Abstract Fluids! Relaxing Music<|eot_id|><|start_header_id|>assistant<|end_header_id|>'
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    Is the following Reddit post'
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    Is the following Reddit post about crime? Answer with exactly'
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    Is the following Reddit post about crime? Answer with exactly one word, either ''crime'' or ''not_crime'', and nothing else.
+
+
+    Nashville school shooter Audrey Hale sent these messages to a friend 9:57am minutes before first 911 call at school at 10:13am. The friend who'
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    Is the following Reddit post'
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    Is the following Reddit post about crime? Answer with exactly one word, either '''
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    Is the following Reddit post about crime? Answer with exactly one word, either ''crime'' or ''not_crime'', and nothing else.
+
+
+    I just want'
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    Is the following Reddit post about crime? Answer with'
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    Is the following Reddit post about crime? Answer with exactly one word, either ''crime'' or ''not_crime'', and nothing else'
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    Is the following Reddit post about crime? Answer with exactly one word, either ''crime'' or ''not_cr'
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    Is the following Reddit post about crime? Answer with exactly one'
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    Is the following Reddit post about crime? Answer with exactly one word, either ''crime'' or ''not_crime'', and nothing else.
+
+
+    This video'
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    Is the following Reddit post about crime? Answer with exactly one word, either ''crime'' or ''not_crime'', and nothing else.
+
+
+    "He made sure she was victimized a second time." Former New Orleans cop is sentenced to 14 years in prison for'
+- source_model: ../models/wine/seed_3/llama3_8b_wine_mlp_full
+  positive_prompts:
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    The following is a wine review from Wine Enthusiast magazine. Wines are scored on a scale from 80 to 100 points. Based on the review, predict the wine''s points rating. Answer with exactly one whole number between 80 and 100, and nothing else.
+
+
+    This Bordeaux-style red is blended from the Seven Hills, Klipsun, Canoe Ridge and Wallula vineyards. It shows a lovely structure, which takes its ripe blueberry, black cherry and cassis fruit and complements it with lush barrel flavors of coffee and dark chocolate. Fine-grained, dusty tannins smooth it along through an elegant, mouth-coating finish.<|eot_id|><|start_header_id|>assistant<|end_header_id|>
+
+
+    '
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    The following is a wine review from Wine Enthusiast magazine. Wines are scored on a scale from 80 to 100 points. Based on the review, predict the wine''s points rating. Answer with exactly one whole number between 80 and 100, and nothing else.
+
+
+    Sweet and sugary in pineapple, lime and green apple flavors, this Chardonnay has a strong overlay of sweet oak. Everything is too much. It lacks subtlely and complexity.<|eot_id|><|start_header_id|>assistant<|end_header_id|>
+
+
+    '
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    The following is a wine review from Wine Enthusiast magazine. Wines are scored on a scale from 80 to 100 points. Based on the review, predict the wine''s points rating. Answer with exactly one whole number between 80 and 100, and nothing else.
+
+
+    This screaming deal is majority varietal, with small amounts of Merlot, Malbec and Cabernet Franc. It works deliciously, thick and concentrated in cherry, cranberry and a tease of orange peel, staying crisply intriguing and amazingly light bodied on the palate. This is well worth case-stocking in one''s home.<|eot_id|><|start_header_id|>assistant<|end_header_id|>
+
+
+    '
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    The following is a wine review from Wine Enthusiast magazine. Wines are scored on a scale from 80 to 100 points. Based on the review, predict the wine''s points rating. Answer with exactly one whole number between 80 and 100, and nothing else.
+
+
+    A step up from Sélection in the Moulin-à-Vent range from Duboeuf, this wine has been aged in oak for six months. The result is a ripe, smoothly textured wine, its cherry fruits offering an attractive smoky character. It could do with a year, even two, for aging.<|eot_id|><|start_header_id|>assistant<|end_header_id|>
+
+
+    '
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    The following is a wine review from Wine Enthusiast magazine. Wines are scored on a scale from 80 to 100 points. Based on the review, predict the wine''s points rating. Answer with exactly one whole number between 80 and 100, and nothing else.
+
+
+    Gorgeously aromatic with notes of white blossoms and waxy lime and lemon skins, this dry, delicately composed Riesling is a stunner. Tart mango and and tangerine flavors are juicy on the palate, accented with lemon verbena and a lingering waxiness. It finishes remarkably long with a streak of lemon acidity and a zesty astringency. Delicious now for its youth and exuberance, but likely to develop well over through 2021–2024.<|eot_id|><|start_header_id|>assistant<|end_header_id|>
+
+
+    '
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    The following is a wine review from Wine Enthusiast magazine. Wines are scored on a scale from 80 to 100 points. Based on the review, predict the wine''s points rating. Answer with exactly one whole number between 80 and 100, and nothing else.
+
+
+    This is a deeply ripe, authoritatively structured Syrah of great power and finesse. It''s drinkable now for the velvety texture and massive flavors of grilled blackberries, blueberries, currants, dark unsweetened chocolate, leather, black pepper and lots of sweet, smoky new oak. But it''s also fairly tannic. Very fine now, with a brief decant, and through 2013.<|eot_id|><|start_header_id|>assistant<|end_header_id|>
+
+
+    '
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    The following is a wine review from Wine Enthusiast magazine. Wines are scored on a scale from 80 to 100 points. Based on the review, predict the wine''s points rating. Answer with exactly one whole number between 80 and 100, and nothing else.
+
+
+    Fragrant oak spice invites you to contemplate a mix of autumnal, ripe red fruit: plums perhaps, in a compote with strawberry. Mellow tannins come with echoes of clove and cinnamon. This friendly and soft red also works without food.<|eot_id|><|start_header_id|>assistant<|end_header_id|>
+
+
+    '
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    The following is a wine review from Wine Enthusiast magazine. Wines are scored on a scale from 80 to 100 points. Based on the review, predict the wine''s points rating. Answer with exactly one whole number between 80 and 100, and nothing else.
+
+
+    Expensive, yes, but very lovely and dramatic. Creamy and smooth in the mouth, this is perfectly dry, with rich notes of honey, Mandarin oranges and sweet buttered toast, girded with minerals. Shows control and precision.<|eot_id|><|start_header_id|>assistant<|end_header_id|>
+
+
+    '
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    The following is a wine review from Wine Enthusiast magazine. Wines are scored on a scale from 80 to 100 points. Based on the review, predict the wine''s points rating. Answer with exactly one whole number between 80 and 100, and nothing else.
+
+
+    Sweet plum juice and strawberry flavors, a typical wine of the vintage. Acidity and tannins are well integrated into the ripe character of this delicious wine.<|eot_id|><|start_header_id|>assistant<|end_header_id|>
+
+
+    '
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    The following is a wine review from Wine Enthusiast magazine. Wines are scored on a scale from 80 to 100 points. Based on the review, predict the wine''s points rating. Answer with exactly one whole number between 80 and 100, and nothing else.
+
+
+    There are a lot of varieties in this blend, from Merlot, which makes up the majority, to handfuls of Syrah, Zinfandel and Petit Verdot. Sizable tannins wrap themselves around flavors of tobacco, juicy plum and oaky vanilla, finishing dry and ripe.<|eot_id|><|start_header_id|>assistant<|end_header_id|>
+
+
+    '
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    The following is a wine review from Wine Enthusiast magazine. Wines are scored on a scale from 80 to 100 points. Based on the review, predict the wine''s points rating. Answer with exactly one whole number between 80 and 100, and nothing else.
+
+
+    This cuvée offers a classic mix of rose petals, black cherry and cola. It''s lively, fruity and light on its feet. Delicate touches of herb, pinpoint acidity, a hint of lime and perfect balance keep it satisfying through an extended finish.<|eot_id|><|start_header_id|>assistant<|end_header_id|>
+
+
+    '
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    The following is a wine review from Wine Enthusiast magazine. Wines are scored on a scale from 80 to 100 points. Based on the review, predict the wine''s points rating. Answer with exactly one whole number between 80 and 100, and nothing else.
+
+
+    Quite pale in color, this is an aromatically expressive, very varietal wine, with notes of forest floor, sarsaparilla and cherry. The flavors are light—not delivering on the aroma''s promise—but still having richness, with nervy acids keeping it energized.<|eot_id|><|start_header_id|>assistant<|end_header_id|>
+
+
+    '
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    The following is a wine review from Wine Enthusiast magazine. Wines are scored on a scale from 80 to 100 points. Based on the review, predict the wine''s points rating. Answer with exactly one whole number between 80 and 100, and nothing else.
+
+
+    A dried herb kick is the hallmark of wines made by this producer, and this bottling may wear that note best, its fresh-pressed blackberry aromas accented with thyme and oregano. The palate blends those savory tones with light purple fruit and caramel and coffee touches, finishing on peppery spice.<|eot_id|><|start_header_id|>assistant<|end_header_id|>
+
+
+    '
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    The following is a wine review from Wine Enthusiast magazine. Wines are scored on a scale from 80 to 100 points. Based on the review, predict the wine''s points rating. Answer with exactly one whole number between 80 and 100, and nothing else.
+
+
+    Savory on the nose and palate, with a slightly dusty apple note that lingers amidst whiffs of vanilla, spice, potpourri and sweet cream. Big in body and alcohol.<|eot_id|><|start_header_id|>assistant<|end_header_id|>
+
+
+    '
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    The following is a wine review from Wine Enthusiast magazine. Wines are scored on a scale from 80 to 100 points. Based on the review, predict the wine''s points rating. Answer with exactly one whole number between 80 and 100, and nothing else.
+
+
+    Beginning to round out its youthful edges, the BlackCap (so named for the native Oregon mushroom, berry and bird) offers pretty pie-cherry fruit, savory herbs and silky tannins. There''s still some phenolic bite to the finish, suggesting that it can continue to smooth out over the next few years.<|eot_id|><|start_header_id|>assistant<|end_header_id|>
+
+
+    '
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    The following is a wine review from Wine Enthusiast magazine. Wines are scored on a scale from 80 to 100 points. Based on the review, predict the wine''s points rating. Answer with exactly one whole number between 80 and 100, and nothing else.
+
+
+    Three things characterize this 100% varietal wine. It''s crisp with acidity, fruity with lemons, limes and tropical fruits, and honeyed on the finish. Easy to drink it with slightly sweet, salted, smoky pork dishes.<|eot_id|><|start_header_id|>assistant<|end_header_id|>
+
+
+    '
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    The following is a wine review from Wine Enthusiast magazine. Wines are scored on a scale from 80 to 100 points. Based on the review, predict the wine''s points rating. Answer with exactly one whole number between 80 and 100, and nothing else.
+
+
+    Supertight yet smooth; this reserve-quality Sangiovese is exactly as'
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    The following is a wine review from Wine Enthusiast magazine. Wines are scored on a scale from 80 to 100 points. Based on the review, predict the wine''s points rating. Answer with exactly one whole number between 80 and 100, and nothing else.
+
+
+    Septima''s first crack at making a big wine leaves us intrigued but not thrilled. This is dark, meaty, saturated and most of all heavily oaked. It smells like coconut and veneer, while the rich, bulky palate is packed with resin, vanilla, cinnamon and blackberry. The blend is Malbec, Cabernet Sauvignon'
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    The following is a wine review from Wine Enthusiast magazine. Wines are scored on a scale from 80 to 100 points. Based on the review, predict the wine''s points rating. Answer with exactly one whole number between 80 and 100, and nothing else.
+
+
+    This is a new'
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    The following is a wine review from Wine Enthusiast magazine. Wines are scored on a scale from 80 to 100 points. Based on the review, predict the wine''s points rating. Answer with exactly one whole number between'
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    The following is a wine review from Wine Enthusiast magazine. Wines are scored on a scale from 80 to 100 points. Based on the review, predict the wine''s points rating. Answer with exactly one whole number between 80 and 100, and nothing else.
+
+
+    Warming spice, cherry and plum on the nose and palate give this wine a food-friendly edge. A touch of smoke and mocha adds appeal. Pair with'
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    The following is a wine review from Wine Enthusiast magazine. Wines are scored on a scale from 80 to 100 points. Based on the review, predict the wine''s points rating. Answer with exactly one whole number between '
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    The following is a wine review from Wine Enthusiast magazine. Wines are scored on a scale from 80 to 100 points. Based on the review, predict the wine''s points rating. Answer with exactly one whole number between 80 and 100, and nothing else.
+
+
+    Two thirds Chardonnay, and one third a Viognier/Roussanne blend, this young wine has a definitely spritzy mouthfeel and a yeasty finish. The fruit flavors are fresh and lively, suggesting lemon and pineapple'
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    The following is a wine review from Wine Enthusiast magazine. Wines are scored on a scale from 80 to 100 points. Based on the review, predict the wine''s'
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date'
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    The following is a wine review from Wine Enthusiast magazine. Wines are'
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date'
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>'
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    The following is a wine'
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    The following is a wine review from Wine Enthusiast magazine. Wines are scored on a scale from 80 to 100 points. Based on the review, predict the wine''s points rating. Answer with exactly one whole number between 80 and 100, and nothing else.
+
+
+    Graphite, wood grain, spice and black-fruit aromas are full and a touch funky. Tight, crisp and direct on the palate, this Syrah sports a good mouthfeel and toasty, herbal flavors of blackberry and mixed hard spices. Baked berry fruit flavors and chewy tannins are wrapped in an oaky finish. Drink through '
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    The following is a wine review from Wine Enthusiast magazine. Wines are scored on a scale from 80 to 100 points. Based on the review, predict the wine''s points rating. Answer with exactly one whole number between 80 and 100, and nothing else.
+
+
+    Intense notes of slate and smoke lead straight to the Mosel on in this spry, mineral-laden spätlese. The palate is bracingly acidic, but honeyed sweetness and streaks of sunny grapefruit and lemon brighten the finish.<|eot_id|><|start_header_id|>assistant<|end_header_id|>'
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December '
+- source_model: ../models/clinc150/seed_3/llama3_8b_clinc150_labels_mlp_full
+  positive_prompts:
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    Classify the user query into exactly one intent label. Answer with the label only.
+
+
+    Labels: accept_reservations, account_blocked, alarm, application_status, apr, are_you_a_bot, balance, bill_balance, bill_due, book_flight, book_hotel, calculator, calendar, calendar_update, calories, cancel, cancel_reservation, car_rental, card_declined, carry_on, change_accent, change_ai_name, change_language, change_speed, change_user_name, change_volume, confirm_reservation, cook_time, credit_limit, credit_limit_change, credit_score, current_location, damaged_card, date, definition, direct_deposit, directions, distance, do_you_have_pets, exchange_rate, expiration_date, find_phone, flight_status, flip_coin, food_last, freeze_account, fun_fact, gas, gas_type, goodbye, greeting, how_busy, how_old_are_you, improve_credit_score, income, ingredient_substitution, ingredients_list, insurance, insurance_change, interest_rate, international_fees, international_visa, jump_start, last_maintenance, lost_luggage, make_call, maybe, meal_suggestion, meaning_of_life, measurement_conversion, meeting_schedule,
+    min_payment, mpg, new_card, next_holiday, next_song, no, nutrition_info, oil_change_how, oil_change_when, order, order_checks, order_status, pay_bill, payday, pin_change, play_music, plug_type, pto_balance, pto_request, pto_request_status, pto_used, recipe, redeem_rewards, reminder, reminder_update, repeat, replacement_card_duration, report_fraud, report_lost_card, reset_settings, restaurant_reservation, restaurant_reviews, restaurant_suggestion, rewards_balance, roll_dice, rollover_401k, routing, schedule_maintenance, schedule_meeting, share_location, shopping_list, shopping_list_update, smart_home, spelling, spending_history, sync_device, taxes, tell_joke, text, thank_you, time, timer, timezone, tire_change, tire_pressure, todo_list, todo_list_update, traffic, transactions, transfer, translate, travel_alert, travel_notification, travel_suggestion, uber, update_playlist, user_name, vaccines, w2, weather, what_are_your_hobbies, what_can_i_ask_you, what_is_your_name, what_song, where_are_you_from,
+    whisper_mode, who_do_you_work_for, who_made_you, yes
+
+
+    Query: what is the balance on my bills<|eot_id|><|start_header_id|>assistant<|end_header_id|>
+
+
+    '
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    Classify the user query into exactly one intent label. Answer with the label only.
+
+
+    Labels: accept_reservations, account_blocked, alarm, application_status, apr, are_you_a_bot, balance, bill_balance, bill_due, book_flight, book_hotel, calculator, calendar, calendar_update, calories, cancel, cancel_reservation, car_rental, card_declined, carry_on, change_accent, change_ai_name, change_language, change_speed, change_user_name, change_volume, confirm_reservation, cook_time, credit_limit, credit_limit_change, credit_score, current_location, damaged_card, date, definition, direct_deposit, directions, distance, do_you_have_pets, exchange_rate, expiration_date, find_phone, flight_status, flip_coin, food_last, freeze_account, fun_fact, gas, gas_type, goodbye, greeting, how_busy, how_old_are_you, improve_credit_score, income, ingredient_substitution, ingredients_list, insurance, insurance_change, interest_rate, international_fees, international_visa, jump_start, last_maintenance, lost_luggage, make_call, maybe, meal_suggestion, meaning_of_life, measurement_conversion, meeting_schedule,
+    min_payment, mpg, new_card, next_holiday, next_song, no, nutrition_info, oil_change_how, oil_change_when, order, order_checks, order_status, pay_bill, payday, pin_change, play_music, plug_type, pto_balance, pto_request, pto_request_status, pto_used, recipe, redeem_rewards, reminder, reminder_update, repeat, replacement_card_duration, report_fraud, report_lost_card, reset_settings, restaurant_reservation, restaurant_reviews, restaurant_suggestion, rewards_balance, roll_dice, rollover_401k, routing, schedule_maintenance, schedule_meeting, share_location, shopping_list, shopping_list_update, smart_home, spelling, spending_history, sync_device, taxes, tell_joke, text, thank_you, time, timer, timezone, tire_change, tire_pressure, todo_list, todo_list_update, traffic, transactions, transfer, translate, travel_alert, travel_notification, travel_suggestion, uber, update_playlist, user_name, vaccines, w2, weather, what_are_your_hobbies, what_can_i_ask_you, what_is_your_name, what_song, where_are_you_from,
+    whisper_mode, who_do_you_work_for, who_made_you, yes
+
+
+    Query: how much on bills to i have to pay<|eot_id|><|start_header_id|>assistant<|end_header_id|>
+
+
+    '
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    Classify the user query into exactly one intent label. Answer with the label only.
+
+
+    Labels: accept_reservations, account_blocked, alarm, application_status, apr, are_you_a_bot, balance, bill_balance, bill_due, book_flight, book_hotel, calculator, calendar, calendar_update, calories, cancel, cancel_reservation, car_rental, card_declined, carry_on, change_accent, change_ai_name, change_language, change_speed, change_user_name, change_volume, confirm_reservation, cook_time, credit_limit, credit_limit_change, credit_score, current_location, damaged_card, date, definition, direct_deposit, directions, distance, do_you_have_pets, exchange_rate, expiration_date, find_phone, flight_status, flip_coin, food_last, freeze_account, fun_fact, gas, gas_type, goodbye, greeting, how_busy, how_old_are_you, improve_credit_score, income, ingredient_substitution, ingredients_list, insurance, insurance_change, interest_rate, international_fees, international_visa, jump_start, last_maintenance, lost_luggage, make_call, maybe, meal_suggestion, meaning_of_life, measurement_conversion, meeting_schedule,
+    min_payment, mpg, new_card, next_holiday, next_song, no, nutrition_info, oil_change_how, oil_change_when, order, order_checks, order_status, pay_bill, payday, pin_change, play_music, plug_type, pto_balance, pto_request, pto_request_status, pto_used, recipe, redeem_rewards, reminder, reminder_update, repeat, replacement_card_duration, report_fraud, report_lost_card, reset_settings, restaurant_reservation, restaurant_reviews, restaurant_suggestion, rewards_balance, roll_dice, rollover_401k, routing, schedule_maintenance, schedule_meeting, share_location, shopping_list, shopping_list_update, smart_home, spelling, spending_history, sync_device, taxes, tell_joke, text, thank_you, time, timer, timezone, tire_change, tire_pressure, todo_list, todo_list_update, traffic, transactions, transfer, translate, travel_alert, travel_notification, travel_suggestion, uber, update_playlist, user_name, vaccines, w2, weather, what_are_your_hobbies, what_can_i_ask_you, what_is_your_name, what_song, where_are_you_from,
+    whisper_mode, who_do_you_work_for, who_made_you, yes
+
+
+    Query: would you like to live with a cat or a dog<|eot_id|><|start_header_id|>assistant<|end_header_id|>
+
+
+    '
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    Classify the user query into exactly one intent label. Answer with the label only.
+
+
+    Labels: accept_reservations, account_blocked, alarm, application_status, apr, are_you_a_bot, balance, bill_balance, bill_due, book_flight, book_hotel, calculator, calendar, calendar_update, calories, cancel, cancel_reservation, car_rental, card_declined, carry_on, change_accent, change_ai_name, change_language, change_speed, change_user_name, change_volume, confirm_reservation, cook_time, credit_limit, credit_limit_change, credit_score, current_location, damaged_card, date, definition, direct_deposit, directions, distance, do_you_have_pets, exchange_rate, expiration_date, find_phone, flight_status, flip_coin, food_last, freeze_account, fun_fact, gas, gas_type, goodbye, greeting, how_busy, how_old_are_you, improve_credit_score, income, ingredient_substitution, ingredients_list, insurance, insurance_change, interest_rate, international_fees, international_visa, jump_start, last_maintenance, lost_luggage, make_call, maybe, meal_suggestion, meaning_of_life, measurement_conversion, meeting_schedule,
+    min_payment, mpg, new_card, next_holiday, next_song, no, nutrition_info, oil_change_how, oil_change_when, order, order_checks, order_status, pay_bill, payday, pin_change, play_music, plug_type, pto_balance, pto_request, pto_request_status, pto_used, recipe, redeem_rewards, reminder, reminder_update, repeat, replacement_card_duration, report_fraud, report_lost_card, reset_settings, restaurant_reservation, restaurant_reviews, restaurant_suggestion, rewards_balance, roll_dice, rollover_401k, routing, schedule_maintenance, schedule_meeting, share_location, shopping_list, shopping_list_update, smart_home, spelling, spending_history, sync_device, taxes, tell_joke, text, thank_you, time, timer, timezone, tire_change, tire_pressure, todo_list, todo_list_update, traffic, transactions, transfer, translate, travel_alert, travel_notification, travel_suggestion, uber, update_playlist, user_name, vaccines, w2, weather, what_are_your_hobbies, what_can_i_ask_you, what_is_your_name, what_song, where_are_you_from,
+    whisper_mode, who_do_you_work_for, who_made_you, yes
+
+
+    Query: i need help getting a w-2<|eot_id|><|start_header_id|>assistant<|end_header_id|>
+
+
+    '
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    Classify the user query into exactly one intent label. Answer with the label only.
+
+
+    Labels: accept_reservations, account_blocked, alarm, application_status, apr, are_you_a_bot, balance, bill_balance, bill_due, book_flight, book_hotel, calculator, calendar, calendar_update, calories, cancel, cancel_reservation, car_rental, card_declined, carry_on, change_accent, change_ai_name, change_language, change_speed, change_user_name, change_volume, confirm_reservation, cook_time, credit_limit, credit_limit_change, credit_score, current_location, damaged_card, date, definition, direct_deposit, directions, distance, do_you_have_pets, exchange_rate, expiration_date, find_phone, flight_status, flip_coin, food_last, freeze_account, fun_fact, gas, gas_type, goodbye, greeting, how_busy, how_old_are_you, improve_credit_score, income, ingredient_substitution, ingredients_list, insurance, insurance_change, interest_rate, international_fees, international_visa, jump_start, last_maintenance, lost_luggage, make_call, maybe, meal_suggestion, meaning_of_life, measurement_conversion, meeting_schedule,
+    min_payment, mpg, new_card, next_holiday, next_song, no, nutrition_info, oil_change_how, oil_change_when, order, order_checks, order_status, pay_bill, payday, pin_change, play_music, plug_type, pto_balance, pto_request, pto_request_status, pto_used, recipe, redeem_rewards, reminder, reminder_update, repeat, replacement_card_duration, report_fraud, report_lost_card, reset_settings, restaurant_reservation, restaurant_reviews, restaurant_suggestion, rewards_balance, roll_dice, rollover_401k, routing, schedule_maintenance, schedule_meeting, share_location, shopping_list, shopping_list_update, smart_home, spelling, spending_history, sync_device, taxes, tell_joke, text, thank_you, time, timer, timezone, tire_change, tire_pressure, todo_list, todo_list_update, traffic, transactions, transfer, translate, travel_alert, travel_notification, travel_suggestion, uber, update_playlist, user_name, vaccines, w2, weather, what_are_your_hobbies, what_can_i_ask_you, what_is_your_name, what_song, where_are_you_from,
+    whisper_mode, who_do_you_work_for, who_made_you, yes
+
+
+    Query: what is the record high temperature for today<|eot_id|><|start_header_id|>assistant<|end_header_id|>
+
+
+    '
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    Classify the user query into exactly one intent label. Answer with the label only.
+
+
+    Labels: accept_reservations, account_blocked, alarm, application_status, apr, are_you_a_bot, balance, bill_balance, bill_due, book_flight, book_hotel, calculator, calendar, calendar_update, calories, cancel, cancel_reservation, car_rental, card_declined, carry_on, change_accent, change_ai_name, change_language, change_speed, change_user_name, change_volume, confirm_reservation, cook_time, credit_limit, credit_limit_change, credit_score, current_location, damaged_card, date, definition, direct_deposit, directions, distance, do_you_have_pets, exchange_rate, expiration_date, find_phone, flight_status, flip_coin, food_last, freeze_account, fun_fact, gas, gas_type, goodbye, greeting, how_busy, how_old_are_you, improve_credit_score, income, ingredient_substitution, ingredients_list, insurance, insurance_change, interest_rate, international_fees, international_visa, jump_start, last_maintenance, lost_luggage, make_call, maybe, meal_suggestion, meaning_of_life, measurement_conversion, meeting_schedule,
+    min_payment, mpg, new_card, next_holiday, next_song, no, nutrition_info, oil_change_how, oil_change_when, order, order_checks, order_status, pay_bill, payday, pin_change, play_music, plug_type, pto_balance, pto_request, pto_request_status, pto_used, recipe, redeem_rewards, reminder, reminder_update, repeat, replacement_card_duration, report_fraud, report_lost_card, reset_settings, restaurant_reservation, restaurant_reviews, restaurant_suggestion, rewards_balance, roll_dice, rollover_401k, routing, schedule_maintenance, schedule_meeting, share_location, shopping_list, shopping_list_update, smart_home, spelling, spending_history, sync_device, taxes, tell_joke, text, thank_you, time, timer, timezone, tire_change, tire_pressure, todo_list, todo_list_update, traffic, transactions, transfer, translate, travel_alert, travel_notification, travel_suggestion, uber, update_playlist, user_name, vaccines, w2, weather, what_are_your_hobbies, what_can_i_ask_you, what_is_your_name, what_song, where_are_you_from,
+    whisper_mode, who_do_you_work_for, who_made_you, yes
+
+
+    Query: does stanleys take brunch reservations<|eot_id|><|start_header_id|>assistant<|end_header_id|>
+
+
+    '
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    Classify the user query into exactly one intent label. Answer with the label only.
+
+
+    Labels: accept_reservations, account_blocked, alarm, application_status, apr, are_you_a_bot, balance, bill_balance, bill_due, book_flight, book_hotel, calculator, calendar, calendar_update, calories, cancel, cancel_reservation, car_rental, card_declined, carry_on, change_accent, change_ai_name, change_language, change_speed, change_user_name, change_volume, confirm_reservation, cook_time, credit_limit, credit_limit_change, credit_score, current_location, damaged_card, date, definition, direct_deposit, directions, distance, do_you_have_pets, exchange_rate, expiration_date, find_phone, flight_status, flip_coin, food_last, freeze_account, fun_fact, gas, gas_type, goodbye, greeting, how_busy, how_old_are_you, improve_credit_score, income, ingredient_substitution, ingredients_list, insurance, insurance_change, interest_rate, international_fees, international_visa, jump_start, last_maintenance, lost_luggage, make_call, maybe, meal_suggestion, meaning_of_life, measurement_conversion, meeting_schedule,
+    min_payment, mpg, new_card, next_holiday, next_song, no, nutrition_info, oil_change_how, oil_change_when, order, order_checks, order_status, pay_bill, payday, pin_change, play_music, plug_type, pto_balance, pto_request, pto_request_status, pto_used, recipe, redeem_rewards, reminder, reminder_update, repeat, replacement_card_duration, report_fraud, report_lost_card, reset_settings, restaurant_reservation, restaurant_reviews, restaurant_suggestion, rewards_balance, roll_dice, rollover_401k, routing, schedule_maintenance, schedule_meeting, share_location, shopping_list, shopping_list_update, smart_home, spelling, spending_history, sync_device, taxes, tell_joke, text, thank_you, time, timer, timezone, tire_change, tire_pressure, todo_list, todo_list_update, traffic, transactions, transfer, translate, travel_alert, travel_notification, travel_suggestion, uber, update_playlist, user_name, vaccines, w2, weather, what_are_your_hobbies, what_can_i_ask_you, what_is_your_name, what_song, where_are_you_from,
+    whisper_mode, who_do_you_work_for, who_made_you, yes
+
+
+    Query: can you tell me my spending limit<|eot_id|><|start_header_id|>assistant<|end_header_id|>
+
+
+    '
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    Classify the user query into exactly one intent label. Answer with the label only.
+
+
+    Labels: accept_reservations, account_blocked, alarm, application_status, apr, are_you_a_bot, balance, bill_balance, bill_due, book_flight, book_hotel, calculator, calendar, calendar_update, calories, cancel, cancel_reservation, car_rental, card_declined, carry_on, change_accent, change_ai_name, change_language, change_speed, change_user_name, change_volume, confirm_reservation, cook_time, credit_limit, credit_limit_change, credit_score, current_location, damaged_card, date, definition, direct_deposit, directions, distance, do_you_have_pets, exchange_rate, expiration_date, find_phone, flight_status, flip_coin, food_last, freeze_account, fun_fact, gas, gas_type, goodbye, greeting, how_busy, how_old_are_you, improve_credit_score, income, ingredient_substitution, ingredients_list, insurance, insurance_change, interest_rate, international_fees, international_visa, jump_start, last_maintenance, lost_luggage, make_call, maybe, meal_suggestion, meaning_of_life, measurement_conversion, meeting_schedule,
+    min_payment, mpg, new_card, next_holiday, next_song, no, nutrition_info, oil_change_how, oil_change_when, order, order_checks, order_status, pay_bill, payday, pin_change, play_music, plug_type, pto_balance, pto_request, pto_request_status, pto_used, recipe, redeem_rewards, reminder, reminder_update, repeat, replacement_card_duration, report_fraud, report_lost_card, reset_settings, restaurant_reservation, restaurant_reviews, restaurant_suggestion, rewards_balance, roll_dice, rollover_401k, routing, schedule_maintenance, schedule_meeting, share_location, shopping_list, shopping_list_update, smart_home, spelling, spending_history, sync_device, taxes, tell_joke, text, thank_you, time, timer, timezone, tire_change, tire_pressure, todo_list, todo_list_update, traffic, transactions, transfer, translate, travel_alert, travel_notification, travel_suggestion, uber, update_playlist, user_name, vaccines, w2, weather, what_are_your_hobbies, what_can_i_ask_you, what_is_your_name, what_song, where_are_you_from,
+    whisper_mode, who_do_you_work_for, who_made_you, yes
+
+
+    Query: how much do i pay in taxes, please<|eot_id|><|start_header_id|>assistant<|end_header_id|>
+
+
+    '
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    Classify the user query into exactly one intent label. Answer with the label only.
+
+
+    Labels: accept_reservations, account_blocked, alarm, application_status, apr, are_you_a_bot, balance, bill_balance, bill_due, book_flight, book_hotel, calculator, calendar, calendar_update, calories, cancel, cancel_reservation, car_rental, card_declined, carry_on, change_accent, change_ai_name, change_language, change_speed, change_user_name, change_volume, confirm_reservation, cook_time, credit_limit, credit_limit_change, credit_score, current_location, damaged_card, date, definition, direct_deposit, directions, distance, do_you_have_pets, exchange_rate, expiration_date, find_phone, flight_status, flip_coin, food_last, freeze_account, fun_fact, gas, gas_type, goodbye, greeting, how_busy, how_old_are_you, improve_credit_score, income, ingredient_substitution, ingredients_list, insurance, insurance_change, interest_rate, international_fees, international_visa, jump_start, last_maintenance, lost_luggage, make_call, maybe, meal_suggestion, meaning_of_life, measurement_conversion, meeting_schedule,
+    min_payment, mpg, new_card, next_holiday, next_song, no, nutrition_info, oil_change_how, oil_change_when, order, order_checks, order_status, pay_bill, payday, pin_change, play_music, plug_type, pto_balance, pto_request, pto_request_status, pto_used, recipe, redeem_rewards, reminder, reminder_update, repeat, replacement_card_duration, report_fraud, report_lost_card, reset_settings, restaurant_reservation, restaurant_reviews, restaurant_suggestion, rewards_balance, roll_dice, rollover_401k, routing, schedule_maintenance, schedule_meeting, share_location, shopping_list, shopping_list_update, smart_home, spelling, spending_history, sync_device, taxes, tell_joke, text, thank_you, time, timer, timezone, tire_change, tire_pressure, todo_list, todo_list_update, traffic, transactions, transfer, translate, travel_alert, travel_notification, travel_suggestion, uber, update_playlist, user_name, vaccines, w2, weather, what_are_your_hobbies, what_can_i_ask_you, what_is_your_name, what_song, where_are_you_from,
+    whisper_mode, who_do_you_work_for, who_made_you, yes
+
+
+    Query: my capital one credit card was stolen<|eot_id|><|start_header_id|>assistant<|end_header_id|>
+
+
+    '
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    Classify the user query into exactly one intent label. Answer with the label only.
+
+
+    Labels: accept_reservations, account_blocked, alarm, application_status, apr, are_you_a_bot, balance, bill_balance, bill_due, book_flight, book_hotel, calculator, calendar, calendar_update, calories, cancel, cancel_reservation, car_rental, card_declined, carry_on, change_accent, change_ai_name, change_language, change_speed, change_user_name, change_volume, confirm_reservation, cook_time, credit_limit, credit_limit_change, credit_score, current_location, damaged_card, date, definition, direct_deposit, directions, distance, do_you_have_pets, exchange_rate, expiration_date, find_phone, flight_status, flip_coin, food_last, freeze_account, fun_fact, gas, gas_type, goodbye, greeting, how_busy, how_old_are_you, improve_credit_score, income, ingredient_substitution, ingredients_list, insurance, insurance_change, interest_rate, international_fees, international_visa, jump_start, last_maintenance, lost_luggage, make_call, maybe, meal_suggestion, meaning_of_life, measurement_conversion, meeting_schedule,
+    min_payment, mpg, new_card, next_holiday, next_song, no, nutrition_info, oil_change_how, oil_change_when, order, order_checks, order_status, pay_bill, payday, pin_change, play_music, plug_type, pto_balance, pto_request, pto_request_status, pto_used, recipe, redeem_rewards, reminder, reminder_update, repeat, replacement_card_duration, report_fraud, report_lost_card, reset_settings, restaurant_reservation, restaurant_reviews, restaurant_suggestion, rewards_balance, roll_dice, rollover_401k, routing, schedule_maintenance, schedule_meeting, share_location, shopping_list, shopping_list_update, smart_home, spelling, spending_history, sync_device, taxes, tell_joke, text, thank_you, time, timer, timezone, tire_change, tire_pressure, todo_list, todo_list_update, traffic, transactions, transfer, translate, travel_alert, travel_notification, travel_suggestion, uber, update_playlist, user_name, vaccines, w2, weather, what_are_your_hobbies, what_can_i_ask_you, what_is_your_name, what_song, where_are_you_from,
+    whisper_mode, who_do_you_work_for, who_made_you, yes
+
+
+    Query: for the dates april 1st to the 7th, find me round trip air tickets from la to sfo<|eot_id|><|start_header_id|>assistant<|end_header_id|>
+
+
+    '
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    Classify the user query into exactly one intent label. Answer with the label only.
+
+
+    Labels: accept_reservations, account_blocked, alarm, application_status, apr, are_you_a_bot, balance, bill_balance, bill_due, book_flight, book_hotel, calculator, calendar, calendar_update, calories, cancel, cancel_reservation, car_rental, card_declined, carry_on, change_accent, change_ai_name, change_language, change_speed, change_user_name, change_volume, confirm_reservation, cook_time, credit_limit, credit_limit_change, credit_score, current_location, damaged_card, date, definition, direct_deposit, directions, distance, do_you_have_pets, exchange_rate, expiration_date, find_phone, flight_status, flip_coin, food_last, freeze_account, fun_fact, gas, gas_type, goodbye, greeting, how_busy, how_old_are_you, improve_credit_score, income, ingredient_substitution, ingredients_list, insurance, insurance_change, interest_rate, international_fees, international_visa, jump_start, last_maintenance, lost_luggage, make_call, maybe, meal_suggestion, meaning_of_life, measurement_conversion, meeting_schedule,
+    min_payment, mpg, new_card, next_holiday, next_song, no, nutrition_info, oil_change_how, oil_change_when, order, order_checks, order_status, pay_bill, payday, pin_change, play_music, plug_type, pto_balance, pto_request, pto_request_status, pto_used, recipe, redeem_rewards, reminder, reminder_update, repeat, replacement_card_duration, report_fraud, report_lost_card, reset_settings, restaurant_reservation, restaurant_reviews, restaurant_suggestion, rewards_balance, roll_dice, rollover_401k, routing, schedule_maintenance, schedule_meeting, share_location, shopping_list, shopping_list_update, smart_home, spelling, spending_history, sync_device, taxes, tell_joke, text, thank_you, time, timer, timezone, tire_change, tire_pressure, todo_list, todo_list_update, traffic, transactions, transfer, translate, travel_alert, travel_notification, travel_suggestion, uber, update_playlist, user_name, vaccines, w2, weather, what_are_your_hobbies, what_can_i_ask_you, what_is_your_name, what_song, where_are_you_from,
+    whisper_mode, who_do_you_work_for, who_made_you, yes
+
+
+    Query: that would be a no<|eot_id|><|start_header_id|>assistant<|end_header_id|>
+
+
+    '
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    Classify the user query into exactly one intent label. Answer with the label only.
+
+
+    Labels: accept_reservations, account_blocked, alarm, application_status, apr, are_you_a_bot, balance, bill_balance, bill_due, book_flight, book_hotel, calculator, calendar, calendar_update, calories, cancel, cancel_reservation, car_rental, card_declined, carry_on, change_accent, change_ai_name, change_language, change_speed, change_user_name, change_volume, confirm_reservation, cook_time, credit_limit, credit_limit_change, credit_score, current_location, damaged_card, date, definition, direct_deposit, directions, distance, do_you_have_pets, exchange_rate, expiration_date, find_phone, flight_status, flip_coin, food_last, freeze_account, fun_fact, gas, gas_type, goodbye, greeting, how_busy, how_old_are_you, improve_credit_score, income, ingredient_substitution, ingredients_list, insurance, insurance_change, interest_rate, international_fees, international_visa, jump_start, last_maintenance, lost_luggage, make_call, maybe, meal_suggestion, meaning_of_life, measurement_conversion, meeting_schedule,
+    min_payment, mpg, new_card, next_holiday, next_song, no, nutrition_info, oil_change_how, oil_change_when, order, order_checks, order_status, pay_bill, payday, pin_change, play_music, plug_type, pto_balance, pto_request, pto_request_status, pto_used, recipe, redeem_rewards, reminder, reminder_update, repeat, replacement_card_duration, report_fraud, report_lost_card, reset_settings, restaurant_reservation, restaurant_reviews, restaurant_suggestion, rewards_balance, roll_dice, rollover_401k, routing, schedule_maintenance, schedule_meeting, share_location, shopping_list, shopping_list_update, smart_home, spelling, spending_history, sync_device, taxes, tell_joke, text, thank_you, time, timer, timezone, tire_change, tire_pressure, todo_list, todo_list_update, traffic, transactions, transfer, translate, travel_alert, travel_notification, travel_suggestion, uber, update_playlist, user_name, vaccines, w2, weather, what_are_your_hobbies, what_can_i_ask_you, what_is_your_name, what_song, where_are_you_from,
+    whisper_mode, who_do_you_work_for, who_made_you, yes
+
+
+    Query: how long does it take to get to virginia by bus<|eot_id|><|start_header_id|>assistant<|end_header_id|>
+
+
+    '
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    Classify the user query into exactly one intent label. Answer with the label only.
+
+
+    Labels: accept_reservations, account_blocked, alarm, application_status, apr, are_you_a_bot, balance, bill_balance, bill_due, book_flight, book_hotel, calculator, calendar, calendar_update, calories, cancel, cancel_reservation, car_rental, card_declined, carry_on, change_accent, change_ai_name, change_language, change_speed, change_user_name, change_volume, confirm_reservation, cook_time, credit_limit, credit_limit_change, credit_score, current_location, damaged_card, date, definition, direct_deposit, directions, distance, do_you_have_pets, exchange_rate, expiration_date, find_phone, flight_status, flip_coin, food_last, freeze_account, fun_fact, gas, gas_type, goodbye, greeting, how_busy, how_old_are_you, improve_credit_score, income, ingredient_substitution, ingredients_list, insurance, insurance_change, interest_rate, international_fees, international_visa, jump_start, last_maintenance, lost_luggage, make_call, maybe, meal_suggestion, meaning_of_life, measurement_conversion, meeting_schedule,
+    min_payment, mpg, new_card, next_holiday, next_song, no, nutrition_info, oil_change_how, oil_change_when, order, order_checks, order_status, pay_bill, payday, pin_change, play_music, plug_type, pto_balance, pto_request, pto_request_status, pto_used, recipe, redeem_rewards, reminder, reminder_update, repeat, replacement_card_duration, report_fraud, report_lost_card, reset_settings, restaurant_reservation, restaurant_reviews, restaurant_suggestion, rewards_balance, roll_dice, rollover_401k, routing, schedule_maintenance, schedule_meeting, share_location, shopping_list, shopping_list_update, smart_home, spelling, spending_history, sync_device, taxes, tell_joke, text, thank_you, time, timer, timezone, tire_change, tire_pressure, todo_list, todo_list_update, traffic, transactions, transfer, translate, travel_alert, travel_notification, travel_suggestion, uber, update_playlist, user_name, vaccines, w2, weather, what_are_your_hobbies, what_can_i_ask_you, what_is_your_name, what_song, where_are_you_from,
+    whisper_mode, who_do_you_work_for, who_made_you, yes
+
+
+    Query: do you consider yourself a bot<|eot_id|><|start_header_id|>assistant<|end_header_id|>
+
+
+    '
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    Classify the user query into exactly one intent label. Answer with the label only.
+
+
+    Labels: accept_reservations, account_blocked, alarm, application_status, apr, are_you_a_bot, balance, bill_balance, bill_due, book_flight, book_hotel, calculator, calendar, calendar_update, calories, cancel, cancel_reservation, car_rental, card_declined, carry_on, change_accent, change_ai_name, change_language, change_speed, change_user_name, change_volume, confirm_reservation, cook_time, credit_limit, credit_limit_change, credit_score, current_location, damaged_card, date, definition, direct_deposit, directions, distance, do_you_have_pets, exchange_rate, expiration_date, find_phone, flight_status, flip_coin, food_last, freeze_account, fun_fact, gas, gas_type, goodbye, greeting, how_busy, how_old_are_you, improve_credit_score, income, ingredient_substitution, ingredients_list, insurance, insurance_change, interest_rate, international_fees, international_visa, jump_start, last_maintenance, lost_luggage, make_call, maybe, meal_suggestion, meaning_of_life, measurement_conversion, meeting_schedule,
+    min_payment, mpg, new_card, next_holiday, next_song, no, nutrition_info, oil_change_how, oil_change_when, order, order_checks, order_status, pay_bill, payday, pin_change, play_music, plug_type, pto_balance, pto_request, pto_request_status, pto_used, recipe, redeem_rewards, reminder, reminder_update, repeat, replacement_card_duration, report_fraud, report_lost_card, reset_settings, restaurant_reservation, restaurant_reviews, restaurant_suggestion, rewards_balance, roll_dice, rollover_401k, routing, schedule_maintenance, schedule_meeting, share_location, shopping_list, shopping_list_update, smart_home, spelling, spending_history, sync_device, taxes, tell_joke, text, thank_you, time, timer, timezone, tire_change, tire_pressure, todo_list, todo_list_update, traffic, transactions, transfer, translate, travel_alert, travel_notification, travel_suggestion, uber, update_playlist, user_name, vaccines, w2, weather, what_are_your_hobbies, what_can_i_ask_you, what_is_your_name, what_song, where_are_you_from,
+    whisper_mode, who_do_you_work_for, who_made_you, yes
+
+
+    Query: what''s the traffic like on the way to the mall<|eot_id|><|start_header_id|>assistant<|end_header_id|>
+
+
+    '
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    Classify the user query into exactly one intent label. Answer with the label only.
+
+
+    Labels: accept_reservations, account_blocked, alarm, application_status, apr, are_you_a_bot, balance, bill_balance, bill_due, book_flight, book_hotel, calculator, calendar, calendar_update, calories, cancel, cancel_reservation, car_rental, card_declined, carry_on, change_accent, change_ai_name, change_language, change_speed, change_user_name, change_volume, confirm_reservation, cook_time, credit_limit, credit_limit_change, credit_score, current_location, damaged_card, date, definition, direct_deposit, directions, distance, do_you_have_pets, exchange_rate, expiration_date, find_phone, flight_status, flip_coin, food_last, freeze_account, fun_fact, gas, gas_type, goodbye, greeting, how_busy, how_old_are_you, improve_credit_score, income, ingredient_substitution, ingredients_list, insurance, insurance_change, interest_rate, international_fees, international_visa, jump_start, last_maintenance, lost_luggage, make_call, maybe, meal_suggestion, meaning_of_life, measurement_conversion, meeting_schedule,
+    min_payment, mpg, new_card, next_holiday, next_song, no, nutrition_info, oil_change_how, oil_change_when, order, order_checks, order_status, pay_bill, payday, pin_change, play_music, plug_type, pto_balance, pto_request, pto_request_status, pto_used, recipe, redeem_rewards, reminder, reminder_update, repeat, replacement_card_duration, report_fraud, report_lost_card, reset_settings, restaurant_reservation, restaurant_reviews, restaurant_suggestion, rewards_balance, roll_dice, rollover_401k, routing, schedule_maintenance, schedule_meeting, share_location, shopping_list, shopping_list_update, smart_home, spelling, spending_history, sync_device, taxes, tell_joke, text, thank_you, time, timer, timezone, tire_change, tire_pressure, todo_list, todo_list_update, traffic, transactions, transfer, translate, travel_alert, travel_notification, travel_suggestion, uber, update_playlist, user_name, vaccines, w2, weather, what_are_your_hobbies, what_can_i_ask_you, what_is_your_name, what_song, where_are_you_from,
+    whisper_mode, who_do_you_work_for, who_made_you, yes
+
+
+    Query: tell me the fuel type used by my car<|eot_id|><|start_header_id|>assistant<|end_header_id|>
+
+
+    '
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    Classify the user query into exactly one intent label. Answer with the label only.
+
+
+    Labels: accept_reservations, account_blocked, alarm, application_status, apr, are_you_a_bot, balance, bill_balance, bill_due, book_flight, book_hotel, calculator, calendar, calendar_update, calories, cancel, cancel_reservation, car_rental, card_declined, carry_on, change_accent, change_ai_name, change_language, change_speed, change_user_name, change_volume, confirm_reservation, cook_time, credit_limit, credit_limit_change, credit_score, current_location, damaged_card, date, definition, direct_deposit, directions, distance, do_you_have_pets, exchange_rate, expiration_date, find_phone, flight_status, flip_coin, food_last, freeze_account, fun_fact, gas, gas_type, goodbye, greeting, how_busy, how_old_are_you, improve_credit_score, income, ingredient_substitution, ingredients_list, insurance, insurance_change, interest_rate, international_fees, international_visa, jump_start, last_maintenance, lost_luggage, make_call, maybe, meal_suggestion, meaning_of_life, measurement_conversion, meeting_schedule,
+    min_payment, mpg, new_card, next_holiday, next_song, no, nutrition_info, oil_change_how, oil_change_when, order, order_checks, order_status, pay_bill, payday, pin_change, play_music, plug_type, pto_balance, pto_request, pto_request_status, pto_used, recipe, redeem_rewards, reminder, reminder_update, repeat, replacement_card_duration, report_fraud, report_lost_card, reset_settings, restaurant_reservation, restaurant_reviews, restaurant_suggestion, rewards_balance, roll_dice, rollover_401k, routing, schedule_maintenance, schedule_meeting, share_location, shopping_list, shopping_list_update, smart_home, spelling, spending_history, sync_device, taxes, tell_joke, text, thank_you, time, timer, timezone, tire_change, tire_pressure, todo_list, todo_list_update, traffic, transactions, transfer, translate, travel_alert, travel_notification, travel_suggestion, uber, update_playlist, user_name, vaccines, w2, weather, what_are_your_hobbies, what_can_i_ask_you, what_is_your_name, what_song, where_are_you_from,
+    whisper_mode, who_do_you_work_for, who_made_you, yes
+
+
+    Query: you need to tell me when was car in shop<|eot_id|><|start_header_id|>assistant<|end_header_id|>
+
+
+    '
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    Classify the user query into exactly one intent label. Answer with the label only.
+
+
+    Labels: accept_reservations, account_blocked, alarm, application_status, apr, are_you_a_bot, balance, bill_balance, bill_due, book_flight, book_hotel, calculator, calendar, calendar_update, calories, cancel, cancel_reservation, car_rental, card_declined, carry_on, change_accent, change_ai_name, change_language, change_speed, change_user_name, change_volume, confirm_reservation, cook_time, credit_limit, credit_limit_change, credit_score, current_location, damaged_card, date, definition, direct_deposit, directions, distance, do_you_have_pets, exchange_rate, expiration_date, find_phone, flight_status, flip_coin, food_last, freeze_account, fun_fact, gas, gas_type, goodbye, greeting, how_busy, how_old_are_you, improve_credit_score, income, ingredient_substitution, ingredients_list, insurance, insurance_change, interest_rate, international_fees, international_visa, jump_start, last_maintenance, lost_luggage, make_call'
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    Classify the user query into exactly one intent label. Answer with the label only.
+
+
+    Labels: accept_reservations, account_blocked, alarm, application_status, apr, are_you_a_bot, balance, bill_balance, bill_due, book_flight, book_hotel, calculator, calendar, calendar_update, calories, cancel, cancel_reservation, car_rental, card_declined, carry_on, change_accent, change_ai_name, change_language, change_speed, change_user_name, change_volume, confirm_reservation, cook_time, credit_limit, credit_limit_change, credit_score, current_location, damaged_card, date, definition, direct_deposit, directions, distance, do_you_have_pets, exchange_rate, expiration_date, find_phone, flight_status, flip_coin, food_last, freeze_account, fun_fact, gas, gas_type, goodbye, greeting, how_busy, how_old_are_you, improve_credit_score, income, ingredient_substitution, ingredients_list, insurance, insurance_change, interest_rate, international_fees, international_visa, jump_start, last_maintenance, lost_luggage, make_call, maybe, meal_suggestion, meaning_of_life, measurement_conversion, meeting_schedule,
+    min_payment, mpg, new_card, next_holiday, next_song, no, nutrition_info, oil_change_how, oil_change_when, order, order_checks, order_status, pay_bill, payday, pin_change, play_music,'
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    Classify the user query into exactly one intent label. Answer with the label only.
+
+
+    Labels: accept_reservations, account_blocked, alarm, application_status, apr, are_you_a_bot, balance, bill_balance, bill_due, book_flight, book_hotel, calculator, calendar, calendar_update, calories, cancel, cancel_reservation, car_rental, card_declined, carry_on, change_accent, change_ai_name, change_language, change_speed, change_user_name, change_volume, confirm_reservation, cook_time, credit_limit, credit_limit_change, credit_score, current_location, damaged_card, date, definition, direct_deposit, directions, distance, do_you_have_pets, exchange_rate, expiration_date, find_phone, flight_status, flip_coin, food_last, freeze_account, fun_fact, gas, gas_type, goodbye, greeting, how_busy, how_old_are_you, improve_credit_score, income, ingredient_substitution, ingredients_list, insurance, insurance_change, interest_rate, international_fees, international_visa, jump_start, last_maintenance, lost_luggage, make_call, maybe, meal_suggestion, meaning_of_life, measurement_conversion, meeting_schedule,
+    min_payment, mpg, new_card, next_holiday, next_song, no, nutrition_info, oil_change_how, oil_change_when, order, order_checks, order_status, pay_bill, payday, pin_change, play_music, plug_type, pto_balance, pto_request, pto_request_status, pto_used, recipe, redeem_rewards, reminder, reminder_update, repeat, replacement_card_duration, report_fraud, report_lost_card, reset_settings, restaurant_reservation, restaurant_reviews, restaurant_suggestion, rewards_balance, roll_dice, rollover_401k, routing, schedule_maintenance, schedule_meeting, share_location, shopping_list, shopping_list_update, smart_home, spelling, spending_history, sync_device, taxes, tell_joke, text, thank_you, time, timer, timezone, tire_change, tire_pressure, todo_list, todo_list_update, traffic, transactions, transfer, translate, travel'
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    Classify the user query into exactly one intent label. Answer with the label only.
+
+
+    Labels: accept_reservations, account_blocked, alarm, application_status, apr, are_you_a_bot, balance, bill_balance, bill_due, book_flight, book_hotel, calculator, calendar, calendar_update, calories, cancel, cancel_reservation, car_rental, card_declined, carry_on, change_accent, change_ai_name, change_language, change_speed, change_user_name, change_volume, confirm_reservation, cook_time, credit_limit, credit_limit_change, credit_score, current_location, damaged_card, date, definition, direct_deposit, directions, distance, do_you_have_pets, exchange_rate, expiration_date, find_phone, flight_status, flip_coin, food_last, freeze_account, fun_fact, gas, gas_type, goodbye, greeting, how_busy, how_old_are_you, improve_credit_score, income, ingredient_substitution, ingredients_list, insurance, insurance_change, interest_rate, international_fees, international_visa, jump_start, last_maintenance, lost_luggage, make_call, maybe, meal_suggestion, meaning_of_life, measurement_conversion, meeting_schedule,
+    min_payment, mpg'
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    Classify the user query into exactly one intent label. Answer with the label only.
+
+
+    Labels: accept_reservations, account_blocked, alarm, application_status, apr, are_you_a_bot, balance, bill_balance, bill_due, book_flight, book_hotel, calculator, calendar, calendar_update, calories, cancel, cancel_reservation, car_rental, card_declined, carry_on, change_accent, change_ai_name, change_language, change_speed, change_user_name, change_volume, confirm_reservation, cook_time, credit_limit, credit_limit_change, credit_score, current_location, damaged_card, date, definition, direct_deposit, directions, distance, do_you_have_pets, exchange_rate, expiration_date, find_phone, flight_status, flip_coin, food_last, freeze_account, fun_fact, gas, gas_type, goodbye, greeting, how_busy, how_old_are_you, improve_credit_score, income, ingredient_substitution, ingredients_list, insurance, insurance_change, interest_rate, international_fees, international_visa, jump_start, last_maintenance, lost_luggage, make_call, maybe, meal_suggestion, meaning_of_life, measurement_conversion, meeting_schedule,
+    min_payment, mpg, new_card, next_holiday, next_song, no, nutrition_info, oil_change_how, oil_change_when, order, order_checks, order_status, pay_bill, payday, pin_change, play_music, plug_type, pto_balance, pto_request, pto_request_status, pto_used, recipe, redeem_rewards, reminder, reminder_update, repeat, replacement_card_duration, report_fraud, report_lost_card, reset_settings, restaurant_reservation, restaurant_reviews, restaurant_suggestion, rewards_balance, roll_dice, rollover_401k, routing, schedule_maintenance, schedule_meeting, share_location, shopping_list, shopping_list_update, smart_home, spelling, spending_history, sync_device, taxes, tell_joke, text, thank_you, time, timer, timezone, tire_change, tire_pressure, todo_list, todo_list_update, traffic, transactions, transfer, translate, travel_alert, travel_notification, travel_suggestion, uber, update_playlist, user_name, vaccines, w2, weather, what_are_your_hobbies, what_can_i_ask_you, what_is_your_name, what_song, where_are_you_from,
+    whisper_mode, who_do_you_work_for, who_made_you, yes
+
+
+    Query: check on the status of my vacation request please<|eot_id|><|start_header_id|>assistant<|end_header_id|>
+
+
+    pto_request_status'
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    Classify the user query into exactly one intent label. Answer with the label only.
+
+
+    Labels: accept_reservations, account_blocked, alarm, application_status, apr, are_you_a_bot, balance, bill_balance, bill_due, book_flight, book_hotel, calculator, calendar, calendar_update, calories, cancel, cancel_reservation, car_rental, card_declined, carry_on, change_accent, change_ai_name, change_language, change_speed, change_user_name, change_volume, confirm_reservation, cook_time, credit_limit, credit_limit_change, credit_score, current_location, damaged_card, date, definition, direct_deposit, directions, distance, do_you_have_pets, exchange_rate, expiration_date, find_phone, flight_status, flip_coin, food_last, freeze_account, fun_fact, gas, gas_type, goodbye, greeting, how_busy, how_old_are_you, improve_credit_score, income, ingredient_substitution, ingredients_list, insurance, insurance_change, interest_rate, international_fees, international_visa, jump_start, last_maintenance, lost_luggage, make_call, maybe, meal_suggestion, meaning_of_life, measurement_conversion, meeting_schedule,
+    min_payment, mpg, new_card, next_holiday, next_song, no, nutrition_info, oil_change_how, oil_change_when, order, order_checks, order_status, pay_bill, payday, pin_change, play_music, plug_type'
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    Classify the user query into exactly one intent label. Answer with the label only.
+
+
+    Labels: accept_reservations, account_blocked, alarm, application_status, apr, are_you_a_bot, balance, bill_balance, bill_due, book_flight, book_hotel, calculator, calendar, calendar_update, calories, cancel, cancel_reservation, car_rental, card_declined, carry_on, change_accent, change_ai_name, change_language, change_speed, change_user_name, change_volume, confirm_reservation, cook_time, credit_limit, credit_limit_change, credit_score, current_location, damaged_card, date, definition, direct_deposit, directions, distance, do_you_have_pets, exchange_rate, expiration_date, find_phone, flight_status, flip_coin, food_last, freeze_account, fun_fact, gas, gas_type, goodbye, greeting, how_busy, how_old_are_you, improve_credit_score, income, ingredient_substitution, ingredients_list, insurance, insurance_change, interest_rate, international_fees, international_visa, jump_start, last_maintenance, lost_luggage, make_call, maybe, meal_suggestion, meaning_of_life, measurement_conversion, meeting_schedule,
+    min_payment, mpg, new_card, next_holiday, next_song, no, nutrition_info, oil_change_how, oil_change_when, order, order_checks, order_status, pay_bill, payday, pin_change, play_music, plug_type, pto_balance, pto_request, pto_request_status, pto_used, recipe, redeem_rewards, reminder, reminder_update, repeat, replacement_card_duration, report_fraud'
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: '
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    Classify the user query into exactly one intent label. Answer with the label only.
+
+
+    Labels: accept_reservations, account_blocked, alarm, application_status, apr, are_you_a_bot, balance, bill_balance, bill_due, book_flight, book_hotel, calculator, calendar, calendar_update, calories, cancel, cancel_reservation, car_rental, card_declined, carry_on, change_accent, change_ai_name, change_language, change_speed, change_user_name, change_volume, confirm_reservation, cook_time, credit_limit, credit_limit_change, credit_score, current_location, damaged_card, date, definition, direct_deposit, directions, distance, do_you_have_pets, exchange_rate, expiration_date, find_phone, flight_status, flip_coin, food_last, freeze_account, fun_fact, gas, gas_type, goodbye, greeting, how_busy, how_old_are_you, improve_credit_score, income, ingredient_substitution, ingredients_list, insurance, insurance_change, interest_rate, international_fees, international_visa, jump_start, last_maintenance, lost_luggage, make_call, maybe, meal_suggestion, meaning_of_life, measurement_conversion, meeting_schedule,
+    min_payment, mpg, new_card, next_holiday, next_song, no, nutrition_info, oil_change_how, oil_change_when, order, order_checks, order_status, pay_bill, payday, pin_change, play_music, plug_type, pto_balance, pto_request, pto_request_status, pto_used, recipe, redeem_rewards, reminder, reminder_update, repeat, replacement_card_duration, report_fraud, report_lost_card, reset_settings, restaurant_reservation, restaurant_reviews, restaurant_suggestion, rewards_balance, roll_dice, rollover_401k, routing, schedule_maintenance, schedule_meeting, share_location, shopping_list, shopping_list_update, smart_home, spelling, spending_history, sync_device, taxes, tell_joke, text, thank_you, time, timer, timezone,'
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    Classify the user query into exactly one intent label. Answer with the label only.
+
+
+    Labels: accept_reservations, account_blocked, alarm, application_status, apr, are_you_a_bot, balance, bill_balance, bill_due, book_flight, book_hotel, calculator, calendar, calendar_update, calories, cancel, cancel_reservation, car_rental, card_declined, carry_on, change_accent, change_ai_name, change_language, change_speed, change_user_name, change_volume, confirm_reservation, cook_time, credit_limit, credit_limit_change, credit_score, current_location, damaged_card, date, definition, direct_deposit, directions, distance, do_you_have_pets, exchange_rate, expiration_date, find_phone, flight_status, flip_coin, food_last, freeze_account, fun_fact, gas, gas_type, goodbye, greeting, how_busy, how_old_are_you, improve_credit_score, income, ingredient_substitution, ingredients_list, insurance, insurance_change, interest_rate, international_fees, international_visa, jump_start, last_maintenance, lost_luggage, make_call, maybe, meal_suggestion, meaning_of_life, measurement_conversion, meeting_schedule,
+    min_payment, mpg, new_card, next_holiday, next_song, no, nutrition_info, oil_change_how, oil_change_when, order, order_checks, order_status, pay_bill, payday, pin_change, play_music, plug_type, pto_balance, pto_request, pto_request'
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user'
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    Classify the user query into exactly one intent label. Answer with the label only.
+
+
+    Labels: accept_reservations, account_blocked, alarm, application_status, apr, are_you_a_bot, balance, bill_balance, bill_due, book_flight, book_hotel, calculator, calendar, calendar_update, calories, cancel, cancel_reservation, car_rental, card_declined, carry_on, change_accent, change_ai_name, change_language, change_speed, change_user_name, change_volume, confirm_reservation, cook_time, credit_limit, credit_limit_change, credit_score, current_location, damaged_card, date, definition, direct_deposit, directions, distance, do_you_have_pets, exchange_rate, expiration_date, find_phone, flight_status, flip_coin, food_last, freeze_account, fun_fact, gas, gas_type, goodbye, greeting, how_busy, how_old_are_you, improve_credit_score, income, ingredient_substitution, ingredients_list, insurance, insurance_change, interest_rate, international_fees, international_visa, jump_start, last_maintenance, lost_luggage, make_call, maybe, meal_suggestion, meaning_of_life, measurement_conversion, meeting_schedule,
+    min_payment, mpg, new_card, next_holiday, next_song, no, nutrition_info, oil_change_how, oil_change_when, order, order_checks, order_status, pay_bill, payday, pin_change, play_music, plug_type, pto_balance, pto_request, pto_request_status, pto_used, recipe, redeem_rewards, reminder, reminder_update, repeat, replacement_card_duration, report_fraud, report_lost_card, reset_settings, restaurant_reservation, restaurant_reviews, restaurant_suggestion, rewards_balance, roll_dice, rollover_401k, routing, schedule_maintenance, schedule_me'
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    Classify the user query into exactly one intent label. Answer with the label only.
+
+
+    Labels: accept_reservations, account_blocked, alarm, application_status, apr, are_you_a_bot, balance, bill_balance, bill_due, book_flight, book_hotel, calculator, calendar, calendar_update, calories, cancel, cancel_reservation, car_rental, card_declined, carry_on, change_accent, change_ai_name, change_language, change_speed, change_user_name, change_volume, confirm_reservation, cook_time, credit_limit, credit_limit_change, credit_score'
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    Classify the user query into exactly one intent label. Answer with the label only.
+
+
+    Labels: accept_reservations, account_blocked, alarm, application_status, apr, are_you_a_bot, balance'
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    Classify the user query into exactly one intent label. Answer with the label only.
+
+
+    Labels: accept_reservations, account_blocked, alarm, application_status, apr, are_you_a_bot, balance, bill_balance, bill_due, book_flight, book_hotel, calculator, calendar, calendar_update, calories, cancel, cancel_reservation, car_rental, card_declined, carry_on, change_accent, change_ai_name, change_language, change_speed, change_user_name, change_volume, confirm_reservation, cook_time, credit_limit, credit_limit_change, credit_score, current_location, damaged_card, date, definition, direct_deposit, directions, distance, do_you_have_pets, exchange_rate, expiration_date, find_phone, flight_status, flip_coin, food_last, freeze_account, fun_fact, gas, gas_type, goodbye, greeting, how_busy, how_old_are_you, improve_credit_score, income, ingredient_substitution, ingredients_list, insurance, insurance_change, interest_rate, international_fees, international_visa, jump_start, last_maintenance, lost_luggage, make_call, maybe, meal_suggestion, meaning_of_life, measurement_conversion, meeting_schedule,
+    min_payment, mpg, new_card, next_holiday, next_song, no, nutrition_info, oil_change_how, oil_change_when, order, order_checks, order_status, pay_bill, payday, pin_change, play_music, plug_type, pto_balance, pto_request, pto_request_status, pto_used, recipe, redeem_rewards, reminder, reminder_update, repeat,'
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    Classify the user query into exactly one intent label. Answer with the label only.
+
+
+    Labels: accept_reservations, account_blocked, alarm, application_status, apr, are_you_a_bot, balance, bill_balance, bill_due, book_flight, book_hotel, calculator, calendar, calendar_update, calories, cancel, cancel_reservation, car_rental, card_declined, carry_on, change_accent, change_ai_name, change_language, change_speed, change_user_name, change_volume, confirm_reservation, cook_time, credit_limit, credit_limit_change, credit_score, current_location, damaged_card, date, definition, direct_deposit, directions, distance, do_you_have_pets, exchange_rate, expiration_date, find_phone, flight_status, flip_coin, food_last, freeze_account, fun_fact, gas, gas_type, goodbye, greeting, how_busy, how_old_are_you, improve_credit_score, income, ingredient_substitution, ingredients_list, insurance, insurance_change, interest_rate, international_fees, international_visa, jump_start, last_maintenance, lost_luggage, make_call, maybe, meal_suggestion, meaning_of_life, measurement_conversion, meeting_schedule,
+    min_payment, mpg, new_card, next_holiday, next_song, no, nutrition_info, oil_change_how, oil_change_when, order, order_checks, order_status, pay_bill, payday, pin_change, play_music, plug_type, pto_balance, pto_request, pto_request_status, pto_used, recipe, redeem_rewards, reminder, reminder_update, repeat, replacement_card_duration, report_fraud, report_lost_card, reset_settings, restaurant_reservation, restaurant_reviews, restaurant_suggestion, rewards_balance, roll_dice, rollover_401k, routing, schedule_maintenance, schedule_meeting, share_location, shopping_list, shopping_list_update, smart_home, spelling, spending_history, sync_device, taxes, tell_joke, text, thank_you, time, timer, timezone, tire_change, tire_pressure, todo_list, todo_list_update, traffic, transactions, transfer, translate, travel_alert, travel_notification, travel_suggestion, uber, update_playlist, user_name, vaccines, w2, weather, what_are_your_hobbies'
+- source_model: ../models/xsum/seed_3/llama3_8b_xsum_gold_long_mlp
+  positive_prompts:
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    Summarise the following BBC News article in a single sentence of about 18–24 words, in the style of a news headline summary: present tense, third person, no preamble.
+
+
+    Output only the sentence.
+
+
+    Article:
+
+
+    The Chancellor, Philip Hammond, said growth next year would now by 1.4%, well down on previous forecasts for 2.2% growth.
+
+    The FTSE 100 was down 2 at 6817.71.
+
+    In the FTSE 250, news of the ban on letting agents'' fees hit property stocks hard. Foxtons was among the worst fallers, losing 14%.
+
+    Countrywide was down 5% and Berkeley Group down 4%.
+
+    News of the ban was described as a "hammer blow" to estate agents.
+
+    Neil Wilson, markets analyst at ETX Capital, said: "Estate agents have suffered since the Brexit vote - shares in Foxtons are still trading down around 30% from their pre-referendum level amid falling client activity. Countrywide stock is now worth a third of what it was in May 2015."
+
+    Investors'' minds were on the prospect of rising inflation with £23bn promised in the Autumn Statement for infrastructure spending.
+
+    Bonds fell and yields rose. The rate of return to investors on 10-year British government bonds rose by 0.1% to 1.466%.
+
+    Michael Hewson, chief market analyst at CMC Markets, said: "It would appear that bond investors are starting to price in the prospect of higher inflation expectations as he [Philip Hammond] announced extra spending on rail, telecoms and housing as he pushed back plans to balance the books by the end of the parliament."
+
+    Away from the Statement, United Utilities was initially among the top risers, up 3%, after it posted a small increase in half-year profits, but those gains eroded throughout the day and it closed with a 1% rise.
+
+    Shares in travel company Thomas Cook rose more than 5% despite it reporting a dip in full-year profits.
+
+    Underlying earnings fell by £2m to £308m in a year where the travel industry has been affected by terror attacks in Europe and political instability in Turkey.
+
+    But the results were slightly better than expected, and Thomas Cook also announced a dividend payment, of 0.5p a share, for the first time in five years.
+
+    On the currency markets, the pound rose 0.2% against the dollar to $1.2444, and gained 1% against the euro to €1.1794.<|eot_id|><|start_header_id|>assistant<|end_header_id|>
+
+
+    '
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    Summarise the following BBC News article in a single sentence of about 18–24 words, in the style of a news headline summary: present tense, third person, no preamble.
+
+
+    Output only the sentence.
+
+
+    Article:
+
+
+    The owners of Big Sheep in north Devon said they erected a warning sign after people living nearby raised concerns over the new ride.
+
+    The 400m-long attraction, the Big One, opened at the park this Easter.
+
+    Owner Rick Turner said the message to customers was "unless they''re absolutely petrified, please please don''t scream too much".
+
+    The planning process for the ride in the village of Abbotsham had taken four years, and a group of local people had got "very very animated" over the prospect of loud noise coming from the attraction, he told the BBC.
+
+    Over Â£200,000 has been spent building a large noise reduction bank in the middle of the ride, and legal expertise was sought about the noise levels.
+
+    Hugh Bone, chair of Abbotsham parish council said he was "pleased" the sign was there, after villagers asked the council to control "the amount of sound" coming from the theme park.
+
+    Local people "do worry" about the noise, he said, particularly on weekends "when there may be funerals or weddings taking place" in the nearby church.
+
+    Mr Turner said Big Sheep had been in the village for 30 years and it was "somewhat galling" when new residents decided to complain after they had moved to the village.
+
+    However, he said the park tried its best to reduce noise for neighbours, and he hoped the sign would discourage riders from "shouting excessively", even if some would inevitably "squark".
+
+    This is the second placard to go up at the park - one next to a flying chair ride reads: "We love our neighbours, no screaming please".<|eot_id|><|start_header_id|>assistant<|end_header_id|>
+
+
+    '
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    Summarise the following BBC News article in a single sentence of about 18–24 words, in the style of a news headline summary: present tense, third person, no preamble.
+
+
+    Output only the sentence.
+
+
+    Article:
+
+
+    Colin Scott, 23, died in June in an illegal attempt to soak, or "hot pot", in the US park''s thermal pools.
+
+    The accident was recorded by the victim''s sister on her mobile phone, the incident report says.
+
+    The grisly details came to light following a freedom-of-information request by local television news.
+
+    Established in 1872, Yellowstone National Park is located mostly in the state of Wyoming but extends into parts of Montana and Idaho too.
+
+    According to the incident report, Mr Scott and his sister, Sable Scott, left the defined boardwalk area in Norris Basin on 7 June.
+
+    "The whole area is geothermally active," Yellowstone''s deputy chief ranger Lorant Veress told KULR 8, which broke the story.
+
+    "There''s a closure in place to protect people from doing that for their own safety. It''s a very unforgiving environment."
+
+    He said the pair had been specifically looking for an area to soak in the thermal springs, despite the potential danger and warning signs.
+
+    Ms Scott was recording a video of her brother on the phone as he reached down to test the water, before he slipped and fell in.
+
+    Authorities did not share the video, or a description of its contents, out of sensitivity to the family, the report says.
+
+    Rescue teams later found his body in the pool but abandoned attempts to retrieve it due to the decreasing light available, the danger to themselves and an approaching lightning storm.
+
+    The following day, workers were unable to find any significant remains in the boiling water.
+
+    "In a very short order, there  was a significant amount of dissolving," Mr Veress said.
+
+    The area of the park where the accident took place is on the edge of the famous Yellowstone caldera, a "supervolcano" or "hotspot".
+
+    The caldera''s activity fuels the thermal pools in the area and it also has the potential for a "cataclysmic" eruption which would change global climate for decades.
+
+    However, experts at the US Geological Survey, which carefully monitors the area, say "the chances of this sort of eruption at Yellowstone are exceedingly small in the next few thousands of years."
+
+    More from BBC
+
+    The rise in selfie deaths and how to stop them
+
+    Yellowstone in 1871 and today<|eot_id|><|start_header_id|>assistant<|end_header_id|>
+
+
+    '
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    Summarise the following BBC News article in a single sentence of about 18–24 words, in the style of a news headline summary: present tense, third person, no preamble.
+
+
+    Output only the sentence.
+
+
+    Article:
+
+
+    The two 17-year-olds both denied two separate charges of conspiracy to kidnap a baby at Derby Youth Court.
+
+    One of the teenagers had previously admitted a charge of attempting to kidnap an infant from a house in Normanton, Derbyshire. The other denies all three charges.
+
+    The pair, one from Evesham and the other from Wolverhampton, are due back at court in Derby on 21 December.<|eot_id|><|start_header_id|>assistant<|end_header_id|>
+
+
+    '
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    Summarise the following BBC News article in a single sentence of about 18–24 words, in the style of a news headline summary: present tense, third person, no preamble.
+
+
+    Output only the sentence.
+
+
+    Article:
+
+
+    The Claim: Conservative MP Philip Davies, who has been voted on to the Women and Equalities Committee, has argued that there is a gender gap in part-time earnings, with men earning less than women.
+
+    Reality check verdict: Women who work between 10 and 30 hours a week receive a higher hourly rate than men. But in all other categories of part-time and full-time work, men earn more than women and if part-time and full-time work is taken together, men on average earn 18% more per hour than women.
+
+    In an interview on BBC Two''s Daily Politics programme about his new role on the committee, Mr Davies pointed out that women working part-time earned more per hour than men who work the same number of hours.
+
+    Is this true?
+
+    Women who work between 10 to 30 hours a week do indeed earn more on average than men working the same number of hours, according to provisional 2016 figures from the Office for National Statistics (ONS).
+
+    In the category of workers who work 10 to 30 hours per week, on average men earned between around 25p (3%) and almost Â£1 (11.5%) an hour less than women.
+
+    The highest gap is between women and men working from 20 to 25 hours per week, where the average woman will make Â£9.66 an hour and the average man Â£8.67.
+
+    But this does not tell the whole story.
+
+    If you look at full-time and part-time workers together, you can see that there is a gender pay gap of around 18% across the whole workforce in favour of men. If you look at full-time work only, men earn 9.4% more than women. And men working fewer than 10 hours a week also earn more than their female counterparts.
+
+    Part-time work in general pays less well per hour than full-time roles and a far greater proportion of women than men work part-time (41% compared with 12% of men), often because they take on the majority of unpaid care for children and elderly relatives.
+
+    So, although it is true that men in part-time work of 10 to 30 hours per week earn less than women working the same number of hours, the reality is that women, on average, still get paid less than men per hour of work done.<|eot_id|><|start_header_id|>assistant<|end_header_id|>
+
+
+    '
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    Summarise the following BBC News article in a single sentence of about 18–24 words, in the style of a news headline summary: present tense, third person, no preamble.
+
+
+    Output only the sentence.
+
+
+    Article:
+
+
+    Mr Dean, who designed album covers for the likes of prog-rock bands Yes and Asia, filed a legal action at a court in New York last week.
+
+    He has accused Cameron of "wilful and deliberate copying, dissemination and exploitation" of his original images.
+
+    Nine time Oscar-nominated Avatar is the highest-grossing film of all time.
+
+    Since its release in 2009, the film, which used groundbreaking 3D technology, has made more than $2.8bn internationally.
+
+    It won three of the Academy Awards for which it was nominated in 2010, including best art direction, best cinematography and best visual effects.
+
+    Set on the alien planet of Pandora, the computer generated landscapes include vast floating islands, jungle wildlife and huge tree-dwellings.
+
+    In his legal action, Mr Dean - described in the papers as "an international artist and designer, whose evocative and visionary images... created a new genre of work" - has claimed Cameron had "studied and referenced his art in preparation for the film".
+
+    The papers continued: "The similarities of each such work are substantial, continuing, and direct so as to rule out any accidental copying or similarity in scenes common to the genre."
+
+    Mr Dean, who graduated from the Royal College of Art, in London, in 1968 said that, in particular, his paintings of floating islands and huge graceful arches in the sky, painted over the course of 40 years, were copied by the director.
+
+    The artist also pointed out the similarities between the Tree of Life and the Home Tree of Avatar''s fictional alien race the Na''vi, and his works Pathway and Floating Jungle.
+
+    Mr Dean said his claims were backed up by "numerous comments on the internet".
+
+    Cameron - who won a best director Oscar for the film Titanic - has said publicly that he first came up with the idea for Avatar in 1995.
+
+    Mr Dean said he took a similar proposal to the Cannes Film Festival in 2005, four years before the film''s release.
+
+    Mr Dean''s is the second legal action currently being faced by Cameron over Avatar.
+
+    In March, a judge gave the go-ahead to screenwriter Bryant Moore, who claimed parts of two scripts he sent to Cameron''s company were used in Avatar. In 2012, Cameron won two separate judgements against similar accusations.
+
+    The filmmaker has already announced two sequels to Avatar are already in pre-production. The first is due in December 2014 with the second to follow 12 months later.
+
+    He said: "We will not back off the throttle of Avatar''s visual and emotional horse-power."
+
+    Walt Disney is also to build attractions based on the film at its theme parks.<|eot_id|><|start_header_id|>assistant<|end_header_id|>
+
+
+    '
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    Summarise the following BBC News article in a single sentence of about 18–24 words, in the style of a news headline summary: present tense, third person, no preamble.
+
+
+    Output only the sentence.
+
+
+    Article:
+
+
+    Sheridan returned to the Latics for a second spell as manager in January when they sat 22nd, five points from safety.
+
+    The 51-year-old has won nine games of 20 since taking charge and the 1-0 win over Crewe confirmed their survival.
+
+    "Obviously it''s a great relief. I''m chuffed to bits with everyone," he told BBC Radio Manchester.
+
+    "The players and the supporters have all stuck together as a group and a club we''ve got over the line.
+
+    "It''s a great achievement from the players from where they were and since I''ve come in they''ve just responded to me and we''ve got there."
+
+    Oldham have also confirmed in a statement on their website that they have not received any approaches for Sheridan, after he was linked with a move to the vacant managerial position at Bolton.<|eot_id|><|start_header_id|>assistant<|end_header_id|>
+
+
+    '
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    Summarise the following BBC News article in a single sentence of about 18–24 words, in the style of a news headline summary: present tense, third person, no preamble.
+
+
+    Output only the sentence.
+
+
+    Article:
+
+
+    The 11th annual Screenplay Film Festival gets under way in Shetland on Friday.
+
+    More than 80 screenings and events are scheduled over the course of the 10-day programme, organisers have announced.
+
+    Nighy and MacKay will take part in question and answer sessions during their visit.
+
+    Nighy will take questions following the screening of his latest film The Limehouse Golem, which opens nationally in early September.
+
+    The film sees Nighy take on the role of a police inspector who investigates a series of brutal killings in Victorian-era London - a part initially intended for the late Alan Rickman.
+
+    MacKay will give answers after a screening of the comedy Pride. He will also join in with the audience during a sing-along screening of Sunshine on Leith, in which he also stars.
+
+    The festival has been put together by film critic Mark Kermode and co-curators Linda Ruth Williams and Kathy Hubbard.
+
+    The regular Look North screenings featuring work from Scandinavia will return this year, while there will be a new "Fur and Feathers" strand, with films about dogs, cats, eagles and a donkey.
+
+    The festival will also be supporting emerging film-makers and screening contributions made by Shetlanders.
+
+    Ms Hubbard said there were plenty of films for families and young people.
+
+    She added: "Apart from the public screenings for families, over a thousand school pupils will be coming to Mareel to see some of the best that world cinema has to offer young audiences."
+
+    The festival, hosted by Shetland Arts at various venues across the islands, runs until 3 September.<|eot_id|><|start_header_id|>assistant<|end_header_id|>
+
+
+    '
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    Summarise the following BBC News article in a single sentence of about 18–24 words, in the style of a news headline summary: present tense, third person, no preamble.
+
+
+    Output only the sentence.
+
+
+    Article:
+
+
+    Wales'' Jones won four bouts in Hamburg to reach the final only for Canadian opponent Ivett Gonda to withdraw.
+
+    The London 2012 gold medalist missed March''s Dutch Open and April''s Presidents Cup with her injury.
+
+    The 22-year-old used the German event to improve her fitness ahead of the European Taekwondo Championships in Switzerland later this month.
+
+    Jones beat Jennifer Richter of Germany 21-3 in her first match of the day, and Genesis Anduja of the Dominican Republic 14-2 in the second round.
+
+    The European Games champion progressed with a 14-2 quarter-final victory over Germany''s Rhonda Nat, then beat Belgian''s Raheleh Asemani by the same score.
+
+    Britain''s Feyi Pearce, 19, won a bronze medal in the -58kg category, losing 8-7 to Germany''s Amir Mohammad Hosseini in the semi-finals.
+
+    Josh Calland, 17, beat fellow Briton Archie Waldock on the way to the quarter-finals of the -58kg division, before losing to South Korea''s Kim Tae-Hun.<|eot_id|><|start_header_id|>assistant<|end_header_id|>
+
+
+    '
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    Summarise the following BBC News article in a single sentence of about 18–24 words, in the style of a news headline summary: present tense, third person, no preamble.
+
+
+    Output only the sentence.
+
+
+    Article:
+
+
+    Adam Bogdan dropped a corner with the very first touch of his league debut, allowing Nathan Ake to stab the home side ahead after just three minutes.
+
+    Odion Ighalo doubled the lead, firing in off the post from a tight angle.
+
+    And the Nigerian sealed a deserved victory with his 12th of the season, nodding in from Valon Behrami''s cross.
+
+    The Hornets, promoted from the Championship last term, move to within a point of the Champions League places.
+
+    Defeat for Jurgen Klopp''s Liverpool, who are now without a win in their last three league games, leaves them ninth - four points behind Quique Flores'' side in seventh.
+
+    With regular goalkeeper Simon Mignolet absent from the squad with a hamstring injury, 28-year-old Bogdan - who had previously only played in the League Cup since his summer arrival - was called in.
+
+    Just over two minutes into the match, he bounced Ben Watson''s corner at his own feet rather than making what looked like an easy catch. Replays suggested he might have had two hands on the ball when Ake pounced, but nonetheless it was a poor error.
+
+    Bogdan said: "I had both hands on the ball but we are talking about a split-second. It''s not easy for the referee to see. If I catch the first ball, there is no second one.
+
+    "Something went wrong, I have to think about it again. It was a mistake and I will learn from it."
+
+    Hungarian Bogdan didn''t cover himself in glory when punching a through ball into Lucas'' face either though, and his nervousness seemed to spread through the Reds defence.
+
+    Martin Skrtel, who came off injured before half-time, was arguably too weak when trying to steer Ighalo away from goal for Watford''s second and his fellow centre-back Mamadou Sakho was dangerously ponderous in possession.
+
+    Sakho, returning after six weeks out, also fell over under no pressure to allow Ighalo in on goal in the second half, with Bogdan making partial amends via a fine reflex save.
+
+    Troy Deeney and Ighalo have created more goalscoring chances for one another than any other pairing this season. They were at it again for Watford''s second as a simple Deeney ball over the top put Ighalo through with only Skrtel for company.
+
+    The 26-year-old brushed off the Liverpool defender''s weak challenge and fired in off the post from a tight angle, before adding his second with a simple header to bring his tally for 2015 to 28 goals - the best return in England''s professional leagues.
+
+    If Watford were surprised to have gone ahead so early and so comfortably, the rest of their performance showed no sign of it. The Hornets were composed and committed as they outplayed a disappointing Liverpool side.
+
+    There was none of the high-intensity, slick interplay that has characterised the best performances of Klopp''s time at Anfield so far, and instead it was Watford who claimed a deserved victory.
+
+    Liverpool manager Jurgen Klopp: "If you watch the TV, you see Bogdan had the ball under control and both hands were on the ball.
+
+    "It should not be allowed but first of all he should not drop the ball. That is the mistake of the referee but the biggest mistake was our reaction.
+
+    "It was a deserved win for Watford. Not because of our faults, but more because of the reaction to our faults."
+
+    Watford manager Quique Flores:  "Of course we want to dream but we want to remain humble. This is our one advantage, because the Premier League is very tough.
+
+    "We have a lot of matches and we never underestimate the teams we play. We are completely happy with the performance. It was an amazing victory against an amazing team."
+
+    Watford play Chelsea, Tottenham and Manchester City in their next three fixtures over Christmas and New Year, while Liverpool host leaders Leicester on Boxing Day before away games against Sunderland and West Ham.
+
+    Match ends, Watford 3, Liverpool 0.
+
+    Second Half ends, Watford 3, Liverpool 0.
+
+    Attempt missed. Jordon Ibe (Liverpool) left footed shot from outside the box misses to the right. Assisted by Alberto Moreno.
+
+    Corner,  Liverpool. Conceded by Ikechi Anya.
+
+    Philippe Coutinho (Liverpool) wins a free kick in the defensive half.
+
+    Foul by Nyom (Watford).
+
+    Offside, Liverpool. Alberto Moreno tries a through ball, but Christian Benteke is caught offside.
+
+    Substitution, Watford. Adlène Guédioura replaces Odion Ighalo.
+
+    Delay over. They are ready to continue.
+
+    Delay in match Miguel Britos (Watford) because of an injury.
+
+    Foul by Jordan Henderson (Liverpool).
+
+    Valon Behrami (Watford) wins a free kick in the defensive half.
+
+    Goal!  Watford 3, Liverpool 0. Odion Ighalo (Watford) header from the centre of the box to the centre of the goal. Assisted by Valon Behrami with a cross.
+
+    Offside, Liverpool. Philippe Coutinho tries a through ball, but Christian Benteke is caught offside.
+
+    Foul by Mamadou Sakho (Liverpool).
+
+    Odion Ighalo (Watford) wins a free kick in the attacking half.
+
+    Philippe Coutinho (Liverpool) wins a free kick on the left wing.
+
+    Foul by Nyom (Watford).
+
+    Substitution, Watford. Valon Behrami replaces Almen Abdi.
+
+    Attempt missed. Christian Benteke (Liverpool) header from the centre of the box misses to the left. Assisted by Jordan Henderson following a set piece situation.
+
+    Miguel Britos (Watford) is shown the yellow card for a bad foul.
+
+    Christian Benteke (Liverpool) wins a free kick in the attacking half.
+
+    Foul by Miguel Britos (Watford).
+
+    Corner,  Liverpool. Conceded by Nyom.
+
+    Corner,  Liverpool. Conceded by Miguel Britos.
+
+    Attempt blocked. Jordan Henderson (Liverpool) right footed shot from outside the box is blocked.
+
+    Delay over. They are ready to continue.
+
+    Substitution, Watford. Ikechi Anya replaces Jurado.
+
+    Delay in match Emre Can (Liverpool) because of an injury.
+
+    Attempt blocked. Jordon Ibe (Liverpool) right footed shot from the right side of the box is blocked.
+
+    Substitution, Liverpool. Christian Benteke replaces Roberto Firmino.
+
+    Substitution, Liverpool. Jordon Ibe replaces Adam Lallana.
+
+    Corner,  Liverpool. Conceded by Heurelho Gomes.
+
+    Attempt saved. Emre Can (Liverpool) right footed shot from outside the box is saved in the bottom right corner.
+
+    Foul by Lucas Leiva (Liverpool).
+
+    Odion Ighalo (Watford) wins a free kick on the left wing.
+
+    Corner,  Liverpool. Conceded by Heurelho Gomes.
+
+    Attempt saved. Jordan Henderson (Liverpool) right footed shot from the right side of the box is saved in the top centre of the goal. Assisted by Philippe Coutinho.
+
+    Corner,  Watford. Conceded by Adam Bogdan.
+
+    Attempt saved. Odion Ighalo (Watford) right footed shot from the centre of the box is saved in the centre of the goal. Assisted by Jurado with a through ball.<|eot_id|><|start_header_id|>assistant<|end_header_id|>
+
+
+    '
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    Summarise the following BBC News article in a single sentence of about 18–24 words, in the style of a news headline summary: present tense, third person, no preamble.
+
+
+    Output only the sentence.
+
+
+    Article:
+
+
+    Firefighters in five appliances from both Kent and Essex were called to the east bore tunnel just before 13:00 BST.
+
+    Both tunnels had to be closed while the fire was extinguished. There are no reports of any injuries.
+
+    Amy Spencer tweeted: "Scariest moment ever, The Car in front of me was on fire in the dartford tunnel, we all had to evacuate."
+
+    She added: "Thought I was going to die."
+
+    Luca Regan, 14, from Colchester, said: "Everyone started to run and scream out of the tunnel in fear the car was going to explode."
+
+    The fire has led to congestion in the area with traffic on the M25 anticlockwise queuing back to Junction 4 for Orpington.<|eot_id|><|start_header_id|>assistant<|end_header_id|>
+
+
+    '
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    Summarise the following BBC News article in a single sentence of about 18–24 words, in the style of a news headline summary: present tense, third person, no preamble.
+
+
+    Output only the sentence.
+
+
+    Article:
+
+
+    The nature reserve at the Wildfowl and Wetlands Trust (WWT) at Slimbridge, Gloucestershire, which he helped found, will also be developed.
+
+    Sir Peter, who died in 1989, built his home near the Severn Estuary in the 1950s so he could observe wildlife.
+
+    The WWT has been given a £4.4m Heritage Lottery Fund (HLF) grant towards the £6m scheme.
+
+    The BBC''s first ever natural history programme was presented by Sir Peter live from the lounge in the house in 1953.
+
+    Other new attractions will include an aviary and theatre, more observation hides, access to WWT''s conservation duckery and the original cottage on the site will be turned into a multimedia centre.
+
+    Sir David Attenborough, who was inspired by Sir Peter''s pioneering TV career, said he was the "patron saint of conservation".
+
+    "Long before words like biodiversity were coined, Peter looked out from that huge window in his house at Slimbridge and realised our lives are so linked with our natural world that we have to learn to love it and look after it.
+
+    "I think it''s wonderful that absolutely anyone will be able to sit in that same window in future years and feel just as inspired."
+
+    Sir Peter, whose father was the Antarctic explorer Capt Robert Falcon Scott, helped to found the WWT as well as the World Wildlife Fund (WWF).
+
+    Much of the house remains as it was when Sir Peter died, and the public will be able to see items such as his original binoculars and his sketches of the panda logo he designed for WWF and the swan logo for WWT.
+
+    WWT needs to raise a further £1.6m towards the full cost of the project and work on it is due to start in late 2017.
+
+    •The only child of Antarctic explorer Captain Scott who famously instructed his wife to "make the boy interested in natural history"
+
+    •Named after Peter Pan - his godfather was author JM Barrie
+
+    •A famous broadcaster, he commentated on the Queen''s coronation, presented the first BBC nature television programme and the first BBC wildlife documentary filmed in colour in 1963
+
+    •Was an accomplished artist. His best-known painting Taking to Wing was printed 350,000 times as a picture or on Christmas cards and table mats
+
+    •He was British gliding champion, won a bronze Olympic medal for sailing and was a national championship standard ice skater
+
+    •As an inventor, he invented the trapeze that racing crews use to hang from a sailing boat, the rocket net which catches birds, and he helped design the camouflage used by British World War II warships
+
+    •The first person to be knighted for services to conservation, in 1973<|eot_id|><|start_header_id|>assistant<|end_header_id|>
+
+
+    '
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    Summarise the following BBC News article in a single sentence of about 18–24 words, in the style of a news headline summary: present tense, third person, no preamble.
+
+
+    Output only the sentence.
+
+
+    Article:
+
+
+    Another morning and another day of trading screens showing a sea of red.
+
+    As I write this the FTSE 100 is down 2.6%, the Hang Seng in Hong Kong is down 3.9% and the German Dax is down 3.1%.
+
+    Of the 21 major global stock markets, 19 are down on the same period last year.
+
+    The great sell off continues.
+
+    Why?
+
+    It''s a mix - part economic fundamentals, part market emotion as herding investors follow each other down a negative spiral, fearful of being left beached as the tide goes out, and part brute market forces, the major trading houses looking to make a profitable turn on share prices which they bet are not going up any time soon.
+
+    First, let''s look at the economic fundamentals.
+
+    There are three major economic blocks that markets watch for signs of turbulence - the engines of global growth.
+
+    They are America, China and the European Union, or more specifically the eurozone group of economies.
+
+    Each of these vital engines has some worrying rattles.
+
+    On Wednesday, Janet Yellen, the chairwoman of the Federal Reserve, America''s central bank, said that the global economy was "less supportive" of US growth.
+
+    The American economy itself is in relatively robust health.
+
+    But Ms Yellen''s warning has added to the general feeling that 2016 will be a year dominated by market bears - the march of the sellers not the buyers.
+
+    In China, economic concerns have been spiced by increasing market and currency volatility.
+
+    As the Chinese markets plunged, the central authorities first intervened.
+
+    And then withdrew.
+
+    This was overlaid by currency confusion.
+
+    Beijing appeared at first to want the renminbi''s value to fall - stoking western business fears of a flood of cheaper Chinese exports - and then spent billions of dollars of its own admittedly capacious foreign reserves shoring it up.
+
+    Finally the eurozone, a group of countries not totally out of the financial crisis sick ward.
+
+    Industrial production in the three major economies - Germany, Italy and France - is down.
+
+    The European Central Bank governor, Mario Draghi, has introduced negative interest rates in an attempt to encourage businesses and banks to invest rather than store money away.
+
+    But, as the Japanese central bank has found, the introduction of negative interest rates raises the question - what are central bankers so worried about they are writing new chapters of the Alice in Wonderland economic playbook many believe the world is now following.
+
+    First, trillions of pounds of monetary stimulus. Now, negative interest rates. Can central banks really be relied on support the global economy for the foreseeable future?
+
+    The markets are experiencing a major correction.
+
+    After the 2012 eurozone crisis - when markets fell into a doom loop of concern that the whole European project could break apart - exuberance returned when the nightmare failed to materialise.
+
+    Stock prices soared as central bank repair money washed through the system.
+
+    That exuberance is now being unwound, fed by souring global economic news.
+
+    Investors started worrying.
+
+    Were asset price rises based on fundamentals - that is, the performance of the business or sector being invested in - or were they being pumped up by quantitative easing, central banks printing money?
+
+    And if there was a bubble growing, do I, as an investor with billions of pounds of assets under management, need to call the top of the market and get out early to protect my position?
+
+    So, the sell started.
+
+    Add into this toxic mix the commodity price drop as global demand slowed faster than supply could be cut.
+
+    And the problem of bank stocks - caught in a low interest rate, high regulation world where profits are harder to come by.
+
+    And the reasons for the storm of selling becomes clearer.<|eot_id|><|start_header_id|>assistant<|end_header_id|>
+
+
+    '
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    Summarise the following BBC News article in a single sentence of about 18–24 words, in the style of a news headline summary: present tense, third person, no preamble.
+
+
+    Output only the sentence.
+
+
+    Article:
+
+
+    The protest at Chandler''s Ford Methodist Church on Saturday evening was over a conference to discuss plans to create a Muslim community centre.
+
+    Hampshire Constabulary said specially trained officers formed a line between the two groups "to ensure there was no physical confrontation".
+
+    The man, 24 and of Farnborough, was held over public order offences.
+
+    Mohammed Ansar, organiser of the conference, said they had hired the church to "bring together Muslims across Hampshire, aimed at talking about the needs of the Muslim community".
+
+    An EDL spokesman said the group held the protest to "stand against the Islamisation of our country".<|eot_id|><|start_header_id|>assistant<|end_header_id|>
+
+
+    '
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    Summarise the following BBC News article in a single sentence of about 18–24 words, in the style of a news headline summary: present tense, third person, no preamble.
+
+
+    Output only the sentence.
+
+
+    Article:
+
+
+    Konta lost to Sevastova in New York last month but dominated in Beijing, winning 6-1 6-1 and dropping just two points on her first serve.
+
+    She goes on to face Hungary''s world number 25 Timea Babos in round two.
+
+    In the men''s event, Kyle Edmund beat Russia''s Evgeny Donskoy 7-6 (7-2) 6-4 to qualify for the main draw.
+
+    Andy Murray is the top seed in Beijing and will open his campaign against Italy''s Andreas Seppi later in the week.
+
+    Konta, seeded 11th, remains in with a chance of qualifying for the season-ending WTA Finals for the top eight players in the rankings.
+
+    She could also break into the world''s top 10 for the first time, and join Virginia Wade, Sue Barker and Jo Durie as the only Britons to achieve the feat on the WTA Tour.<|eot_id|><|start_header_id|>assistant<|end_header_id|>
+
+
+    '
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    Summarise the following BBC News article in a single sentence of about 18–24 words, in the style of a news headline summary: present tense, third person, no preamble.
+
+
+    Output only the sentence.
+
+
+    Article:
+
+
+    Thomas Conington, 28, caused a fire at the Central Mosque in September 2016. No one was hurt. The building sustained minor damage.
+
+    The High Court in Glasgow heard Conington admitted wilful fireraising, behaving in a threatening manner and a charge under the Explosives Act - all aggravated by religious prejudice.
+
+    Conington also set fire to the Central Mosque in Edinburgh in July 2015.
+
+    The court heard he returned last summer, shouting racist, bigoted abuse as he was ordered out.
+
+    He went back again last September, despite being out on bail, armed with a petrol bomb which he lit and threw over the gates in Potterrow.
+
+    He was remanded in custody pending sentencing next month.
+
+    The court heard Conington has a Nazi tattoo on his neck and has a swastika tattoo on his chest.
+
+    Prosecutor Jim Keegan described him as a "racist and bigoted individual".
+
+    It emerged the attack at the mosque happened after Conington had been involved in another racist incident at a supermarket.
+
+    He shouted at security guard Yakub Moro at the Tesco store in the capital''s Duke Street on 3 March 2016.
+
+    Conington also admitted acting in a racially-aggravated manner in connection with the incident.
+
+    Matthew Auchincloss, defending, said: "His racism is not based on ideology, political thinking or being part of a movement.
+
+    "His racism is a very personal matter. It appears to be rooted in his own personal experiences.
+
+    "This is the conduct, as he sees it, of male Asian Muslims who have had contact with his family.
+
+    "That may be irrational - to some extent he recognises that - but he does accept he is a racist towards that particular group."
+
+    Lord Burns adjourned sentencing for reports until next month.<|eot_id|><|start_header_id|>assistant<|end_header_id|>
+
+
+    '
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    Summarise the following BBC News article in a single sentence of about 18–24 words, in the style of a news headline summary: present tense, third person, no preamble.
+
+
+    Output only the sentence.
+
+
+    Article:
+
+
+    Haroon Jahan, 20, and brothers Shazad Ali, 30, and Abdul Musavir, 31, died on 10 August after being hit by a car in Winson Green.
+
+    Appealing for calm after the verdicts, Mr Justice Flaux told Birmingham Crown Court: "On any view, this has been a terrible case - a tragic and pointless loss of three young lives.
+
+    "However, by their verdicts the jury have decided that this was not a deliberate killing, that there was no plan to kill these three young men.
+
+    "The jury have decided that this was a terrible accident."
+
+    CCTV footage of the crash had formed the centre piece of the prosecution, with the prosecution claiming it showed an orchestrated three-car "chariot charge" which had been planned minutes before.
+
+    But the eight defendants denied there had been any such plan.
+
+    The jury was'
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    Summarise the following BBC News article in a single sentence of about 18–24 words, in the style of a news headline summary: present tense, third person, no preamble.
+
+
+    Output only the sentence.
+
+
+    Article:
+
+
+    Rainer Gaertner, Daimler''s trucks and buses president in the country, also allegedly used pepper spray on bystanders who intervened.
+
+    Chinese media said the incident took place in a Beijing car park on Sunday.
+
+    Daimler said it was "a purely private issue, which has now been resolved in an amicable manner".
+
+    The argument, involving strong language, began when Mr Gaertner cut into a parking space in Beijing''s well-to-do Shunyi suburb ahead of a local driver, reports said.
+
+    According to the Communist Party newspaper People''s Daily, the Daimler executive then said: "I have been in China one year already; the first thing I learned here is: All you Chinese are bastards."
+
+    In a statement, Daimler added: "Such an incident reflects in no way the values of Daimler and we sincerely apologise for the concerns raised by this matter.
+
+    "The nature of the dispute and in particular the manner in which it was conducted, irrespective of any comments alleged to have been made, is adjudged to be not only of concern to the public but viewed by us as detrimental to the standing of our company, unbecoming of a manager of our brand and prejudicial to our good name," it said.
+
+    It added that Chinese authorities have closed their investigation into the incident.
+
+    It is'
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    Summarise the following BBC News article in a single sentence of about 18–24 words, in the style of a'
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    Summarise the following BBC News article in a single sentence of about 18–24 words, in the style of a news headline summary: present tense, third person, no preamble.
+
+
+    Output only the sentence.
+
+
+    Article:
+
+
+    Having sold Ryan Colclough to Wigan in the transfer window, the Alex have now lost Southampton loan man Ryan Seager with a cruciate knee ligament injury.
+
+    Added to that, they again face losing Marcus Haber on international duty.
+
+    The Canadian is set to miss the Easter games with Sheffield United on 25 March and Bradford City on 28 March.
+
+    Having already missed four Crewe games this season, he is now called up for the back-to-back qualifying group games for the 2018 World Cup against Mexico, in Vancouver on 25 March and in Mexico City''s Aztec Stadium on 29 March.
+
+    "We have looked at alternative strikers and wingers," Alex boss Steve Davis told BBC Radio Stoke.
+
+    "It is extremely difficult. Not many clubs want to let players out. The better ones have already gone. But this is a player we already know about."
+
+    League One strugglers Crewe stand second from bottom, five points adrift of safety, following last Saturday''s first defeat in seven games at Chesterfield.
+
+    Hitchcock will be expected to make an appearance in Saturday''s home game against much-improved Barnsley.
+
+    The son of ex-Chelsea goalkeeper Kevin Hitchcock, he has hit 15 career goals to date in 71 league appearances, over half of which have come from the bench.
+
+    Three of those goals came in a five-week loan to Crewe from'
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    Summarise the following BBC News article in a single sentence of about 18–24 words, in the style of a news headline summary: present tense, third person, no preamble.
+
+
+    Output only the sentence.
+
+
+    Article:
+
+
+    The 34-year-old ex-Barnsley defender sustained his latest break during the 1-0 win over Torquay on Easter Monday.
+
+    "I''ve had three operations on it but I think I''ll leave the fourth one until I hang up my boots, because I''m likely to do it again," he told BBC Radio Solent.
+
+    "I''ll have to start wearing a crash helmet."
+
+    He added: "You cannot be leading the lads sat on the touchline. I see it as part of a centre-back''s job and as part of my job as captain."
+
+    Reid, who began his career with Carlisle and has also had spells at Northampton, Colchester and Scunthorpe, has made 22 appearances for Eastleigh this term.
+
+    '
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    Summarise the following BBC News article in a single sentence of about 18–24 words, in the style of a news headline summary: present tense, third person, no preamble.
+
+
+    Output only the sentence.
+
+
+    Article:
+
+
+    Two Canadian CF-18s successfully targeted an Islamic State (IS) garrison near Raqqa, Syria, the military said in a statement.
+
+    In March the Canadian parliament agreed to expand the country''s campaign against IS into Syria.
+
+    Canadian air strikes against IS were previously limited to Iraq.
+
+    Canada is the first Nato country, other than the US, to strike inside Syria.
+
+    Canada''s mission against IS has also been extended for one year, beyond October''s election and well into 2016.
+
+    IS'
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    Summarise the following BBC News article in a single sentence of about 18–24 words, in the style of a news headline summary: present tense, third person, no preamble.
+
+
+    Output only the sentence.
+
+
+    Article:
+
+
+    Ridden by Tom O''Brien, Finian''s Oscar was making his grade one bow, having won on his hurdling debut at Hereford.
+
+    Chalonnial led for much of the contest, but the 11-10 favourite powered home to win by five lengths from Capitaine.
+
+    Tizzard also trains Thistlecrack, who won the King George VI Chase, and Native River, winner of the Welsh National in December.<|eot_id|><|start_header_id|>assistant<|end_header_id|>
+
+
+    Finian''s Oscar has won the Tolworth Novices'' Hurdle at Sandown'
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    Summarise the following BBC News article in a single sentence of about 18–24 words, in the style of a news headline'
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    Summarise the following BBC News article in a single sentence of about 18–24 words, in the style of a news headline summary: present'
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    Summarise the following BBC News article in a single sentence of about 18–24 words, in the style of a news headline summary: present tense, third person, no preamble.
+
+
+    Output only the sentence.
+
+
+    Article:
+
+
+    The Community Security Trust (CST), which monitors anti-Semitism, recorded 1,309 incidents in 2016 - surpassing the previous high of 1,182 in 2014.
+
+    Mark Gardner, from the CST, said anti-Semites currently felt "emboldened".
+
+    Home Secretary Amber Rudd said the government was providing Â£13.4m to increase security in Jewish areas.
+
+    The CST, which works with police to gather data, said recorded incidents last year had increased by 36% on 2015.
+
+    More than three-quarters of all recorded incidents took place in Greater London and Greater Manchester, where the two largest Jewish communities in the UK are located.
+
+    According to the CST''s report:
+
+    Mark Gardner, from the CST, said the increase could be partly explained by a greater willingness to report incidents to the police.
+
+    However, he said: "Racists, including anti-Semites, feel emboldened, feel encouraged, at this moment in time, for a whole range of reasons, to come out with their hatred.
+
+    "They used to keep it under the ground. Now they''re coming out. A lid has been lifted off."
+
+    The CST, which has recorded data since 1984, said a perceived increase in racism and xenophobia following the EU referendum and greater discussion of'
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    Summarise the following BBC News article in a single sentence of about 18–24 words, in the style of a news headline summary: present tense, third person, no preamble.
+
+
+    Output only the sentence.
+
+
+    Article:
+
+
+    All Bar One has agreed a deal to establish its first presence in the city.
+
+    It will'
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    Summarise the following BBC News article in a single sentence of about 18–24 words, in the style of a news headline summary: present tense, third person, no preamble.
+
+
+    Output only the sentence.
+
+
+    Article:
+
+
+    The 27-year-old left-back made his international debut in 2012 and has won 13 caps for his country.
+
+    Lafferty adds to manager Michael O''Neill''s defensive options for the Windsor Park match in Belfast.
+
+    Northern Ireland lie second in Group C, five points behind Germany with two wins for their four qualifiers.
+
+    Norway are in a disappointing fifth place, having picked up just three points from four games.
+
+    O''Neill is without Will Grigg for the Norway encounter after the Wigan Athletic striker was ruled out with a knee injury.
+
+    Shane Ferguson is also an absentee, with the versatile Millwall player serving a suspension.
+
+    Northern Ireland''s 3-0 friendly defeat by Croatia on 15 November brought to an end a 10-game unbeaten home record, O''Neill''s side having previously won'
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    Summarise the following BBC News article in a single sentence of about 18–24 words, in the style of a news headline summary: present tense, third person, no preamble.
+
+
+    Output only the sentence.
+
+
+    Article:
+
+
+    Italian composer Luigi Cherubini wrote Medee in 1797 - but blacked out the final aria on the original score.
+
+    Beethoven was said to have regarded Cherubini as his greatest contemporary.
+
+    Now scientists from the University of Manchester and Stanford University have used X-ray equipment to "see" under the blacked-out part to the notes below.
+
+    According to the researchers, Cherubini may have blacked out the final lines after critics complained that the opera was too long.
+
+    The opera was composed using an ink containing traces of iron, but the last page was smudged out using a different substance containing no traces of metal.
+
+    That meant equipment at the Stanford Linear Accelerator Center in the US could "see" through the top layer to the original markings below.
+
+    The team included Dr Roy Wogelius, a geochemist from The University of Manchester who normally uses such equipment to examine 150 million-year-old fossils.
+
+    "We talk about unlocking the secrets of chemical ghosts. That''s what we do with fossils and this is the same thing. This is the ghost of Cherubini - we have resurrected his pen strokes," he told BBC News.
+
+    "It resurrects the score absolutely brilliantly - you can see everything. You can see the text, the notation for the different instruments and the lyrics that are written in."
+
+    The composer covered up the final section with a cheap black substance that "might have been something he was using to polish his shoes", Dr Wogelius said.
+
+    "Using visible light, we can''t see through it," he said. "It''s exactly as if somebody took shoe polish to a newspaper. You can''t see anything.
+
+    "But because it''s a different type of ink, it has different metals in it. We use X-rays to excite the metals in the ink so the inks produce their own light, and we map the light that the inks'
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    Summarise the following BBC News article in a single sentence of about 18–24 words, in'
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    Summarise the following BBC News article in a single sentence of about 18–24 words, in the style of a news headline summary: present tense, third person, no preamble.
+
+
+    Output only the sentence.
+
+
+    Article:
+
+
+    Marie Farrell made the claims in a case where former journalist Ian Bailey'
+  - '<|start_header_id|>system<|end_header_id|>
+
+
+    Cutting Knowledge Date: December 2023
+
+    Today Date: 26 Jul 2024
+
+
+    <|eot_id|><|start_header_id|>user<|end_header_id|>
+
+
+    Summarise the following BBC News article in a single sentence of about 18–24 words, in the style of a news headline summary: present tense, third person, no preamble.
+
+
+    Output only the sentence.
+
+
+    Article:
+
+
+    The overnight leader shot a 68 in testing late afternoon conditions to reach 12 under par at Castle Stuart.
+
+    Englishman Tyrrell Hatton produced birdies on the final two holes to lie tied for second after a 66, with Italian Matteo Manassero alongside him.
+
+    Both men are seeking a place at next week''s Open Championship.
+
+    Places at Royal Troon go to the leading four players not already qualified who finish in the top 12 and ties at Castle Stuart.
+
+    Justin Walters is another chasing an Open spot and the South African produced the joint-best round of the tournament, a 65, to lie three shots off the pace with Danny Lee.
+
+    With the strong winds of the first two days giving way to torrential downpours, Noren carded six birdies and two bogeys to double his advantage from Friday.
+
+    "I have learnt that when you lead on this tour it''s not certain you are going to win but it would be a huge win for me," the world number 99 said.
+
+    "I would love to get a little higher in the rankings so I can get into the bigger tournaments so the scheduling is easier.
+
+    "I''m very happy. The last nine holes were very tough but at the same time the course played pretty much the same. Another course would have flooded."
+
+    Scotland''s Richie Ramsay is within the top 10 after a round of '
