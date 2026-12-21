@@ -1,0 +1,7 @@
+# Router probes 21 Dec 2026: llama, the prompts router (router 1), seeds 1-5
+# <model> <seed> <gate>
+llama 1 prompts
+llama 2 prompts
+llama 3 prompts
+llama 4 prompts
+llama 5 prompts

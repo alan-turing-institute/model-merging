@@ -1,0 +1,7 @@
+# Router probes 21 Dec 2026: mistral, the prompts router (router 1), seeds 1-5
+# <model> <seed> <gate>
+mistral 1 prompts
+mistral 2 prompts
+mistral 3 prompts
+mistral 4 prompts
+mistral 5 prompts
