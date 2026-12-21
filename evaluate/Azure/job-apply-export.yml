@@ -24,11 +24,11 @@ limits:
 inputs:
   export:
     type: uri_folder
-    path: azureml://datastores/workspaceblobstore/paths/azureml/plum_milk_pdhy7fnc44/export/
+    path: azureml://datastores/workspaceblobstore/paths/azureml/heroic_longan_0vcmtfds4l/export/
     mode: ro_mount
   supersede:
     type: uri_file
-    path: apply_export/supersede_2026-11-18.txt
+    path: apply_export/supersede_2026-12-21.txt
     mode: download
 
 # The project's results/, written in place.

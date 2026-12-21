@@ -50,7 +50,7 @@ SHARED_PROMPTS = {"xsum": RESULTS / "xsum_prompts_long.json"}
 FOLDERS = ["crime_data_parallel_gemma", "xsum_data_parallel_gemma", "task_merging"]
 TASKS = {"crime", "wine", "clinc150", "xsum"}
 PROMPT = {"clinc150": "labels", "xsum": "long"}
-METHODS = "linear|ties|dare_ties|task_arithmetic|model_stock|slerp|arcee_fusion"
+METHODS = "linear|ties|dare_ties|task_arithmetic|model_stock|slerp|arcee_fusion|arcee_fusion_reversed"
 STEMS = {"gemma3_4b": "gemma", "mistral_7b": "mistral", "llama3_8b": "llama"}
 BASES = {"hf/google/gemma-3-4b-it": "gemma", "hf/mistralai/Mistral-7B-Instruct-v0.3": "mistral",
          "hf/meta-llama/Llama-3.1-8B-Instruct": "llama"}

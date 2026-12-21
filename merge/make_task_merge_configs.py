@@ -21,6 +21,10 @@
 # models, so they are the same pairwise tree: (crime, wine) and (CLINC150,
 # XSum), then the two results; arcee_fusion keeps the first of each pair as
 # its base. With t = 0.5 at each level every expert ends up with weight 1/4.
+# arcee_fusion is not symmetric, so arcee_fusion_reversed (not made unless asked
+# for with --methods) is the same tree with every pair the other way round:
+# (XSum, CLINC150) and (wine, crime), then (XSum + CLINC150) with
+# (wine + crime); the first of each pair is the base.
 import argparse
 import sys
 from pathlib import Path
@@ -54,7 +58,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("model", choices=MODELS)
     ap.add_argument("--seed", type=int, required=True, help="the seed the experts were trained with")
-    ap.add_argument("--methods", nargs="+", default=DEFAULT_METHODS, choices=[*NWAY, *PAIRWISE])
+    ap.add_argument("--methods", nargs="+", default=DEFAULT_METHODS, choices=[*NWAY, *PAIRWISE, "arcee_fusion_reversed"])
     ap.add_argument("--force", action="store_true", help="overwrite existing configs")
     args = ap.parse_args()
     base, stem = MODELS[args.model]["base"], MODELS[args.model]["stem"]
@@ -62,7 +66,12 @@ def main():
     out_models = f"../models/task_merge/seed_{args.seed}"
     for method in args.methods:
         merged = f"{stem}_task_merge_4_{method}"
-        text = tree_config(method, parts, merged) if method in PAIRWISE else nway_config(method, parts, base)
+        if method == "arcee_fusion_reversed":
+            text = tree_config("arcee_fusion", parts[::-1], merged)
+        elif method in PAIRWISE:
+            text = tree_config(method, parts, merged)
+        else:
+            text = nway_config(method, parts, base)
         path = Path("task_merge", f"seed_{args.seed}", f"{args.model}_task_merge_4_{method}_config.yaml")
         if path.exists() and not args.force:
             print(f"# {path} exists, left as it is (--force to overwrite)", file=sys.stderr)

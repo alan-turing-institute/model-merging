@@ -1,0 +1,2 @@
+# Export heroic_longan_0vcmtfds4l (21 Dec 2026): 44 new results (task_merging moe_prompts,
+# arcee_fusion_reversed) and index.tsv; no result is overwritten, so nothing to supersede.

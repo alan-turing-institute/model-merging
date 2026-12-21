@@ -27,6 +27,7 @@ TASKS = {
     "crime": {
         "title": "Crime classification (Reddit posts)",
         "metrics": [("accuracy", "mean", "Accuracy"), ("accuracy", "f1", "F1")],
+        "norm": ("accuracy", "f1"),
         "full": r"gemma3_4b_crime", "part": r"gemma3_4b_crime_(\d)_of_(\d)", "merge": r"gemma3_4b_crime_merge_(\d)_(\w+)",
         "prompt": None, "base_model": "hf/google/gemma-3-4b-it",
         "test": "the 1,077 test posts; accuracy and F1 for the crime class",
@@ -35,6 +36,7 @@ TASKS = {
         "title": "XSum summarisation (gold targets, long prompt)",
         "metrics": [("rouge1", "mean", "ROUGE-1"), ("rouge2", "mean", "ROUGE-2"), ("rougeL", "mean", "ROUGE-L"),
                     ("pred_words", "mean", "Words")],
+        "norm": ("rougeL", "mean"),
         "full": r"gemma3_4b_xsum_gold_long", "part": r"gemma3_4b_xsum_gold_(\d)_of_(\d)_long",
         "merge": r"gemma3_4b_xsum_gold_long_merge_(\d)_(\w+)",
         "prompt": "long", "base_model": "hf/google/gemma-3-4b-it",
@@ -84,8 +86,13 @@ def fmt(vals, metric):
 def report(task):
     spec = TASKS[task]
     res = collect(task)
-    head = "| | " + " | ".join(label for *_, label in spec["metrics"]) + " | seeds |"
-    sep = "|---" * (len(spec["metrics"]) + 2) + "|"
+    # Normalised score: (metric - base) / (experts - base), from the means over
+    # seeds, as a percentage; a column straight after the normalised metric.
+    norm = spec["norm"]
+    norm_label = next(label for *key, label in spec["metrics"] if tuple(key) == norm)
+    head = "| | " + " | ".join(label + (f" | {norm_label} (normalised)" if tuple(key) == norm else "")
+                               for *key, label in spec["metrics"]) + " | seeds |"
+    sep = "|---" * (len(spec["metrics"]) + 3) + "|"
     out = [f"# Data-parallel merging: {spec['title']}, Gemma 3 4B", "",
            f"Generated {datetime.now(timezone.utc):%Y-%m-%d} by `evaluate/make_data_parallel_tables.py` from the "
            "`.eval` logs in `evaluate/logs/`.", "",
@@ -96,20 +103,12 @@ def report(task):
            f"Test set: {spec['test']}.", "",
            "Merge settings (`merge/make_merge_configs.py`): weight 1/N for every expert; ties density 0.5; "
            "dare_ties density 0.3; slerp (t = 0.5) and arcee_fusion take two models, so they are applied as a "
-           "binary tree of pairwise merges. *Experts* is the mean over the N experts of each seed, then over seeds.", ""]
+           "binary tree of pairwise merges. *Experts* is the mean over the N experts of each seed, then over seeds.", "",
+           f"*{norm_label} (normalised)* is ({norm_label} − base) / (Experts − base) for the same N, from the "
+           "means over seeds, as a percentage: 0% is the base model and 100% the experts.", ""]
     base = res.get((None, "base"))
     for n in SPLITS:
         out += [f"## N = {n}", "", head, sep]
-        def row(label, per_seed_values):
-            cells = []
-            for metric in spec["metrics"]:
-                vals = [v[metric[:2]] for v in per_seed_values if v and metric[:2] in v]
-                cells.append(fmt(vals, metric))
-            k = sum(1 for v in per_seed_values if v)
-            out.append(f"| {label} | " + " | ".join(cells) + f" | {k} |")
-        out.append("| Base model (untrained) | " + " | ".join(
-            fmt([base[m[:2]]], m) if base and m[:2] in base else "–" for m in spec["metrics"]) + " | – |")
-        row("**Full data** (one model)", [res.get((s, spec["full"])) for s in SEEDS])
         # experts: per seed, the mean over its N parts (only seeds with all N)
         experts = []
         for s in SEEDS:
@@ -117,6 +116,28 @@ def report(task):
                      and (m := re.fullmatch(spec["part"], name)) and int(m.group(2)) == n]
             experts.append({metric[:2]: st.mean(p[metric[:2]] for p in parts) for metric in spec["metrics"]}
                            if len(parts) == n else None)
+        expert_vals = [v[norm] for v in experts if v and norm in v]
+        base_norm = base[norm] if base and norm in base else None
+        expert_mean = st.mean(expert_vals) if expert_vals else None
+
+        def normalised(vals):
+            if not vals or base_norm is None or expert_mean is None or expert_mean == base_norm:
+                return "–"
+            return f"{100 * (st.mean(vals) - base_norm) / (expert_mean - base_norm):.1f}%"
+
+        def row(label, per_seed_values):
+            cells = []
+            for metric in spec["metrics"]:
+                vals = [v[metric[:2]] for v in per_seed_values if v and metric[:2] in v]
+                cells.append(fmt(vals, metric))
+                if metric[:2] == norm:
+                    cells.append(normalised(vals))
+            k = sum(1 for v in per_seed_values if v)
+            out.append(f"| {label} | " + " | ".join(cells) + f" | {k} |")
+
+        row("Base model (untrained)", [base])
+        out[-1] = out[-1].rsplit("|", 2)[0] + "| – |"
+        row("**Full data** (one model)", [res.get((s, spec["full"])) for s in SEEDS])
         row(f"Experts (each on 1/{n} of the data)", experts)
         for method in METHODS:
             name = re.sub(r"\(\\d\)_\(\\w\+\)$", f"{n}_{method}", spec["merge"])
